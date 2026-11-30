@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `d3e24ad` (2026-11-28) of https://github.com/facebook/astryx.
+Generated from commit `a228ddd` (2026-11-29) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -1131,7 +1131,7 @@ Don't:
 - Use for a single-select group: each card is a checkbox, so assistive technology announces a multi-select group with one tab stop per card.
 
 Props:
-- `label`: string (required) — Accessibility label.
+- `label`: string (required) — Accessible name of the card's checkbox. Name the option the card stands for: a screen reader announces it with the checked state.
 - `isSelected`: boolean (required) — Controlled selection state.
 - `onChange`: (isSelected: boolean) => void (required) — Called when toggled.
 - `isDisabled`: boolean = false — Disables the card.
@@ -2517,6 +2517,7 @@ A dropdown selector for choosing a single value from a list of options. Supports
 
 Do:
 - Provide a visible label so users understand what they are selecting.
+- Selector uses the roles of the WAI-ARIA APG select-only combobox example (https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/): the trigger is the combobox, and the open list is a listbox named by the label. ArrowDown, ArrowUp, Enter or Space opens the list; in the open list the arrows move the highlight, Home, End, PageUp and PageDown jump to the first or last option, Enter or Space selects and closes, and Escape or Tab closes without a change. The main differences from that example: Tab does not choose the highlighted option, ArrowUp opens on the selected option or else the last enabled one, Home and End do nothing on the closed trigger, and typing on the closed trigger selects a match without opening the list. With hasSearch, the search input in the open list is the combobox: typing filters the list, the arrows, PageUp and PageDown move the highlight, Home and End move the caret, and Enter selects.
 - Use sections and dividers to organize options when the list exceeds ~8 items.
 - Use renderOption for custom option rows. Do not pass SelectorOption directly as JSX children.
 - Set a meaningful placeholder that hints at the expected selection (e.g. "Choose a country" not "Select...").
@@ -2538,7 +2539,7 @@ Props:
 - `value`: string | null — Currently selected value: a string, or undefined to show the placeholder; with hasClear, value is required and null means no selection. Without hasClear the type is string; with hasClear it is string | null.
 - `onChange`: (value: string | null) => void — Called with the selected option value; it receives null only when hasClear is set and the user clears the selection. Without hasClear the type is (value: string) => void; with hasClear it is (value: string | null) => void, so a useState<string | null> setter fits.
 - `changeAction`: (value: string | null) => void | Promise<void> — Async action on change. Fires after onChange; the selector shows the new value and a busy state while it runs. Receives null on clear only with hasClear.
-- `hasClear`: boolean = false — Shows a clear (×) button when a value is selected; with it, value becomes required and accepts null, and onChange receives null when the user clears the selection.
+- `hasClear`: boolean = false — Shows a clear (×) button when a value is selected; with it, value becomes required and accepts null, and onChange receives null when the user clears the selection. A keyboard clear returns focus to the trigger; a pointer press leaves focus where it was.
 - `hasSearch`: boolean = false — Whether to show a search input for filtering options. As the user types, the match count (or "No results found") is announced to screen readers via a polite live region. The search field has built-in affordances: a leading magnifier icon and, once a query is typed, a trailing clear (✕) button that resets the query and returns focus to the input.
 - `searchPlaceholder`: string = 'Search...' — Placeholder text for the search input.
 - `emptyText`: ReactNode = 'No options' — Content shown in the dropdown panel when there are no options to show, and announced in a polite live region when the panel opens. The announcement is the text this content renders, read from the DOM, so an element is announced as written and aria-hidden parts are left out of both. Not shown while isLoading.
@@ -2569,6 +2570,7 @@ Props:
 - `onClick`: (event: MouseEvent) => void — Click handler on the trigger button. Runs before the selector toggles its surface; preventDefault() does not keep it closed.
 - `onFocus`: (event: FocusEvent) => void — Focus handler on the trigger button. Runs before the selector's own focus handling.
 - `onKeyDown`: (event: KeyboardEvent) => void — Key handler on the trigger button. Runs after the built-in keyboard model and is skipped for keys it handles and cancels.
+- `ref`: Ref<HTMLButtonElement> — Ref to the trigger button, which shows the value and carries the accessible name. The trigger is also the combobox, except with hasSearch on a selector that is not read-only, where the search input in the open list is the combobox.
 - `containerXstyle`: StyleXStyles — StyleX styles for the field container (label, control, and status together). No effect inside InputGroup (style the InputGroup instead) or in a `horizontal-labels` FormLayout. Root `xstyle`, `className`, and `style` are not accepted.
 - `containerClassName`: string — Class name for the field container. Same targeting as `containerXstyle`.
 - `containerStyle`: CSSProperties — Inline styles for the field container. Same targeting as `containerXstyle`.
@@ -3415,8 +3417,8 @@ Import: `import {SelectorOption} from '@astryxdesign/core/Selector';`
 Props:
 - `label`: ReactNode (required) — Primary label text for the item.
 - `icon`: ReactNode | IconType — Icon displayed before the label; pass a built-in meaning such as 'search' (see `astryx docs icons`), an icon component, or an icon element.
-- `description`: ReactNode — Secondary description text displayed below the label.
-- `layout`: 'stacked' | 'inline' = 'stacked' — How the label and description sit together. 'stacked' puts the description on its own line; 'inline' keeps both on one line so the row fits a fixed-height host. Inside a Selector trigger the trigger's padding sizes itself to whichever layout you pick, so both land on the 4px rhythm; an InputGroup pins the row height and forces 'inline'.
+- `description`: ReactNode — Secondary description text: below the label in the stacked layout, on the same line in the inline layout.
+- `layout`: 'stacked' | 'inline' = 'stacked' — How the label and description sit together. 'stacked' puts the description on its own line; 'inline' keeps both on one line so the row fits a fixed-height host. Inside a Selector trigger the trigger's padding sizes itself to whichever layout you pick, so both land on the 4px rhythm; as a trigger value inside an InputGroup the row height is pinned and 'inline' is forced.
 - `endContent`: ReactNode — Additional content rendered after the label and description.
 
 ### TypeaheadItem (subcomponent/hook)

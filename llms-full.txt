@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `a228ddd` (2026-11-29) of https://github.com/facebook/astryx.
+Generated from commit `3678d46` (2026-12-01) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -3420,6 +3420,7 @@ Props:
 - `description`: ReactNode — Secondary description text: below the label in the stacked layout, on the same line in the inline layout.
 - `layout`: 'stacked' | 'inline' = 'stacked' — How the label and description sit together. 'stacked' puts the description on its own line; 'inline' keeps both on one line so the row fits a fixed-height host. Inside a Selector trigger the trigger's padding sizes itself to whichever layout you pick, so both land on the 4px rhythm; as a trigger value inside an InputGroup the row height is pinned and 'inline' is forced.
 - `endContent`: ReactNode — Additional content rendered after the label and description.
+- `ref`: React.Ref<HTMLElement> — Ref to the row element. Other DOM, data, ARIA, style, class and event props reach the row too, except the ones the Selector option row and listbox own: `role`, `tabIndex`, `aria-selected`, `aria-disabled`, `aria-current` and `onClick`. Item's own `data-density` and `data-align` stay Item's. A caller `id` lands on this content row, not on the option the listbox announces, so do not point `aria-activedescendant` or `aria-controls` at it. Selection is Selector's, and a click handler would add a second press target inside the option. Use Selector's `onChange`, or put a control in `endContent`.
 
 ### TypeaheadItem (subcomponent/hook)
 
@@ -5266,9 +5267,9 @@ Import: `import {SideNavCollapseButton} from '@astryxdesign/core/SideNav';`
 Props:
 - `collapsible`: {isCollapsed: boolean, onCollapsedChange: (isCollapsed: boolean) => void, defaultIsCollapsed?: boolean, hasButton?: boolean, buttonLabel?: string} — The same controlled collapsible config passed to SideNav, with all its keys. Only needed when the button is rendered outside the sidenav, where collapse context cannot reach it.
 - `handleRef`: RefObject<SideNavImperativeCollapseHandle | null> — Deprecated. Imperative collapse handle from SideNav; pass collapsible instead.
-- `label`: string — Custom button label. When provided, renders as a text button with chevron. When omitted, renders icon-only.
+- `label`: string — Accessible name for the icon-only button, used in both states. The label is not shown as text.
 - `size`: 'sm' | 'md' | 'lg' — Button size. Defaults to the size its container cascades ('sm' inside a SideNav footer) and to 'md' with no container. Set it when the button sits outside a sized container and has to match its neighbours.
-- `children`: ReactNode — Custom button content. Overrides the default chevron icon and label.
+- `children`: ReactNode — Replaces the chevron icon; the button stays icon-only and keeps its name.
 
 ### SideNavHeading (subcomponent/hook)
 
@@ -5283,7 +5284,8 @@ Props:
 - `subheading`: string — Text below the heading.
 - `subheadingHref`: string — Link for the subheading.
 - `menu`: ReactNode — Menu content rendered inside a popover.
-- `headerEndContent`: ReactNode — Content rendered at the trailing edge of the heading row, between text and chevron. Useful for badges, status indicators, or compact action buttons. Hidden when collapsed.
+- `as`: LinkComponentType — Custom link component for the icon link, the whole-heading link and, with `menu`, the heading link. It takes precedence over the link component set by LinkProvider. The superheading and subheading links, and the heading line when each line is its own link, use the Link component and do not receive it.
+- `headerEndContent`: ReactNode — Content at the trailing edge of the heading, after the text and, with `menu`, after the chevron. With `headingHref` it sits beside the link, not inside it. Useful for badges, status indicators, or compact action buttons. Hidden when collapsed.
 
 ### SideNavItem (subcomponent/hook)
 

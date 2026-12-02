@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `3678d46` (2026-12-01) of https://github.com/facebook/astryx.
+Generated from commit `85ebe31` (2026-12-02) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -4803,14 +4803,14 @@ Returns:
 
 Import: `import {useAnimatedLayout} from '@astryxdesign/core/hooks';`
 
-Returns a handle to pass to a component whose size changes, such as TreeList or Collapsible. When that component changes size, it and the content after it inside `containerRef` animate together on one shared motion role. Fixed and stuck sticky elements stay put, the glide never scrolls the area, and Reduce Motion is respected. It applies under every pointer, a mouse included. Without the handle a component keeps its jump: content after it takes its place at once. Content after the change may mix Astryx components and your own elements; none of it opts in.
+Returns a handle to pass to a component whose size changes, such as TreeList or Collapsible. When that component changes size, it and the content before and after it inside `containerRef` animate together on one shared motion role. Inside an absolutely positioned, fixed, stuck sticky or top-layer ancestor of the component, only the content after it moves. Fixed and stuck sticky elements stay put, the glide never scrolls the area, and Reduce Motion is respected. It applies under every pointer, a mouse included. Without the handle a component keeps its jump: the content around it takes its place at once. The content that glides may mix Astryx components and your own elements; none of it opts in.
 
 Do:
 - Create one handle per scroll container or panel and pass the same handle to every component in it whose size changes.
 - Pass the ref you already give ScrollableArea as containerRef; ScrollableArea does not register itself.
 
 Don't:
-- Wrap the content after a disclosure in an extra element to make it move; everything after the change inside the container moves on its own.
+- Wrap the content around a disclosure in an extra element to make it move; the content the glide moves inside the container needs no wrapper.
 - Animate height yourself alongside it; the glide moves content with a compositor translate and never animates height.
 
 Parameters:
@@ -5303,7 +5303,7 @@ Props:
 - `endContent`: ReactNode — Passive right-side content only (badges, counts). Interactive controls go in actions.
 - `actions`: ReactNode — Row-level secondary controls (icon buttons, menus) rendered as siblings of the primary element at the trailing edge of the row: after the expand/collapse toggle, before any nested children in DOM and focus order. Each control owns its accessible name and behavior. Controls inherit the row control size through SizeContext, so an unsized icon button matches the built-in expand/collapse toggle; an explicit size still wins. Hidden while the SideNav rail is collapsed. Use endContent for passive content (badges, counts); use actions for anything interactive.
 - `children`: ReactNode — Sub-items for nesting. Nested items span the full width of the nav list, like top-level items; their content is indented one step per nesting level.
-- `collapsible`: boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) => void } = false — Enables collapse behavior for items with children. Pass true for uncontrolled (starts expanded), or an object for controlled mode.
+- `collapsible`: boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) => void } = false — Enables collapse behavior for items with children. Pass true for uncontrolled (starts expanded), or an object to start collapsed (defaultIsCollapsed) or to control the state (isCollapsed with onCollapsedChange). In an expanded rail, with href or onClick, the label navigates or runs onClick, and a separate chevron button expands and collapses the children; without either, clicking the row toggles them.
 - `size`: 'sm' | 'md' | 'lg' = 'md' — Size variant for the nav item row.
 
 ### SideNavSection (subcomponent/hook)
@@ -5314,7 +5314,7 @@ Props:
 - `title`: string (required) — Section title.
 - `subtitle`: string — Section subtitle.
 - `children`: ReactNode — Section items.
-- `endContent`: ReactNode — Right-side content in the section header.
+- `endContent`: ReactNode — Content at the inline end of the section header, after the title: on the right in a left-to-right layout, on the left in a right-to-left one.
 - `isHeaderHidden`: boolean = false — Visually hides the section header while keeping it accessible to screen readers.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value: not an inline style object like style={{}}.
 

@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `85ebe31` (2026-12-02) of https://github.com/facebook/astryx.
+Generated from commit `59db907` (2026-12-03) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -2858,8 +2858,8 @@ Don't:
 Props:
 - `label`: string (required) — Label text (always rendered for accessibility).
 - `value`: number | [number, number] (required) — Current value: a `number` for single thumb mode or `[number, number]` for range mode.
-- `onChange`: (value: number) => void | (value: [number, number]) => void — Callback fired on value change during drag.
-- `onChangeEnd`: (value: number) => void | (value: [number, number]) => void — Callback fired when drag ends.
+- `onChange`: (value: number) => void | (value: [number, number]) => void — Callback fired on each value step: through a pointer drag and a finger’s coast, at once on a mouse press on the track, from the lift of a finger’s or a pen’s tap on the track, and on each keyboard step.
+- `onChangeEnd`: (value: number) => void | (value: [number, number]) => void — Callback fired at most once when an interaction ends, usually at a pointer release (after a finger’s coast or a track tap’s spring settles) or a completed keyboard step. An interaction that ends without setting a value, or that a prop change interrupts, may report nothing.
 - `min`: number = 0 — Minimum value.
 - `max`: number = 100 — Maximum value.
 - `step`: number = 1 — Step increment.
@@ -2870,7 +2870,7 @@ Props:
 - `minStepsBetweenThumbs`: number = 0 — Minimum number of steps between thumbs in range mode; prevents thumbs from overlapping.
 - `isDisabled`: boolean = false — Whether the slider is disabled.
 - `htmlName`: string — The HTML name attribute for form submissions. Renders hidden inputs carrying the current value (two entries in range mode).
-- `disabledMessage`: string — Explains why the slider is disabled. With isDisabled, shows a tooltip on hover/keyboard focus and keeps the thumb focusable via aria-disabled (value changes stay blocked). Use this instead of wrapping a disabled Slider in Tooltip. Disabled controls swallow the hover events an external Tooltip needs.
+- `disabledMessage`: string — Explains why the slider is disabled. With isDisabled, shows a tooltip on hover and keyboard focus and describes the thumb with it. A disabled thumb stays focusable with aria-disabled either way, and value changes stay blocked. Use this instead of wrapping a disabled Slider in Tooltip. Disabled controls swallow the hover events an external Tooltip needs.
 - `isOptional`: boolean = false — Whether the field is optional.
 - `isRequired`: boolean = false — Whether the field is required.
 - `isLabelHidden`: boolean = false — Whether to visually hide the label.
@@ -4404,6 +4404,7 @@ Do:
 
 Don't:
 - Nest stacks inside stacks; try wrap="wrap" first to let items flow to the next line.
+- Use Stack for a layout of rows and columns together; use Grid for two-dimensional layout.
 
 #### Stack
 
@@ -5300,7 +5301,7 @@ Props:
 - `isDisabled`: boolean = false — Disabled state.
 - `href`: string — Navigation URL.
 - `onClick`: (e: MouseEvent) => void — Click handler.
-- `endContent`: ReactNode — Passive right-side content only (badges, counts). Interactive controls go in actions.
+- `endContent`: ReactNode — Passive content only (badges, counts), after the label and before any chevron, expand toggle or actions: on the right of the label in a left-to-right layout, on the left in a right-to-left one. Interactive controls go in actions.
 - `actions`: ReactNode — Row-level secondary controls (icon buttons, menus) rendered as siblings of the primary element at the trailing edge of the row: after the expand/collapse toggle, before any nested children in DOM and focus order. Each control owns its accessible name and behavior. Controls inherit the row control size through SizeContext, so an unsized icon button matches the built-in expand/collapse toggle; an explicit size still wins. Hidden while the SideNav rail is collapsed. Use endContent for passive content (badges, counts); use actions for anything interactive.
 - `children`: ReactNode — Sub-items for nesting. Nested items span the full width of the nav list, like top-level items; their content is indented one step per nesting level.
 - `collapsible`: boolean | { defaultIsCollapsed?: boolean, isCollapsed?: boolean, onCollapsedChange?: (isCollapsed: boolean) => void } = false — Enables collapse behavior for items with children. Pass true for uncontrolled (starts expanded), or an object to start collapsed (defaultIsCollapsed) or to control the state (isCollapsed with onCollapsedChange). In an expanded rail, with href or onClick, the label navigates or runs onClick, and a separate chevron button expands and collapses the children; without either, clicking the row toggles them.
@@ -5315,7 +5316,7 @@ Props:
 - `subtitle`: string — Section subtitle.
 - `children`: ReactNode — Section items.
 - `endContent`: ReactNode — Content at the inline end of the section header, after the title: on the right in a left-to-right layout, on the left in a right-to-left one.
-- `isHeaderHidden`: boolean = false — Visually hides the section header while keeping it accessible to screen readers.
+- `isHeaderHidden`: boolean = false — Visually hides the section header. The title stays accessible to screen readers, and end content is inert while hidden.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value: not an inline style object like style={{}}.
 
 ### Tab (subcomponent/hook)

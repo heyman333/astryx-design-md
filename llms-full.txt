@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `59db907` (2026-12-03) of https://github.com/facebook/astryx.
+Generated from commit `d86d409` (2026-12-04) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -1521,7 +1521,7 @@ Props:
 
 Import: `import {Thumbnail} from '@astryxdesign/core/Thumbnail';`
 
-Thumbnail displays a compact, square preview of an image attachment. It shows a shimmer effect while uploading, the image on success, and a placeholder icon when no source is set. Use it in chat composers, file upload lists, or anywhere you need a small image preview with optional remove and click actions.
+Thumbnail displays a compact, square preview of an image attachment. It shows a pulsing skeleton while uploading, the image on success, and a placeholder icon when no source is set. Use it in chat composers, file upload lists, or anywhere you need a small image preview with optional remove and click actions.
 
 Do:
 - Always provide a label prop with the file name so the thumbnail and its remove button are accessible to screen readers and show a tooltip on hover.
@@ -1762,11 +1762,12 @@ Props:
 
 Import: `import {Placeholder} from '@astryxdesign/core/Skeleton';`
 
-An animated shimmer placeholder that previews the shape of content while it loads. Use it to build loading screens that match the layout of the real content. For content with unknown dimensions, use Spinner instead.
+A pulsing placeholder that previews the shape of content while it loads. Use it to build loading screens that match the layout of the real content. For content with unknown dimensions, use Spinner instead.
 
 Do:
 - Match the size and shape of the content being loaded to create a realistic placeholder.
 - Stagger multiple skeletons with the `index` prop for a natural wave animation.
+- Show the loading state on the region that holds the skeletons, for example with `aria-busy`. Each Skeleton is hidden from assistive technology unless you pass `aria-hidden={false}`.
 
 Don't:
 - Use when the content dimensions are unknown; use Spinner instead.
@@ -1777,7 +1778,7 @@ Props:
 - `width`: number | string = '100%' — Width in pixels (number) or CSS value (string).
 - `height`: number | string = '100%' — Height in pixels (number) or CSS value (string).
 - `radius`: 'none' | 0 | 1 | 2 | 3 | 4 | 'rounded' = 3 — Border radius using design token scale. Use none for sharp corners, rounded for fully rounded (avatars, pills, circles).
-- `index`: number = 0 — Index for staggered animation timing. For element at index n, animation starts at DELAY_TIME + (STAGGER_TIME × n).
+- `index`: number = 0 — Index for staggered animation timing. The pulse of the skeleton at index n starts 1000 ms + 100 ms × n after mount.
 
 ### Progress bar
 
@@ -1818,6 +1819,7 @@ An animated loading indicator for processes with unknown duration, such as data 
 Do:
 - Provide a meaningful label to describe what is loading for screen reader users.
 - Use the "onMedia" shade when placed on dark or accent-colored backgrounds.
+- Hide a Spinner with aria-hidden when it sits inside a control that already reports that it is busy, so a screen reader does not announce the work twice.
 
 Don't:
 - Use for content areas with known dimensions; use Skeleton to preserve layout instead.
@@ -1826,8 +1828,8 @@ Don't:
 Props:
 - `size`: 'sm' | 'md' | 'lg' | 'xl' = 'md' — Spinner size: ring diameter (10px, 14px, 18px, 28px).
 - `shade`: 'default' | 'onMedia' | 'subtle' | 'inherit' = 'default' — Color shade for light or dark backgrounds.
-- `label`: ReactNode — Visible content below the spinner. A string label names the indicator through aria-labelledby.
-- `aria-label`: string = 'Loading' — Accessible name for screen readers. Defaults to label (if string) or a translated "Loading" from the i18n catalog.
+- `label`: ReactNode — Visible content below the spinner. A string label names the indicator through aria-labelledby, unless an aria-label is set. An empty or blank value gives no name, though it still renders the labelled layout.
+- `aria-label`: string = 'Loading' — Accessible name for screen readers. An empty or blank value counts as unset. The name comes from, in order: when no label is passed (an empty or blank label still renders the labelled layout), a caller aria-labelledby that references text; then an aria-label with text; then a string label with text; then a translated "Loading" from the i18n catalog. Default: `'Loading'`.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value, not an inline style object like style={{}}.
 
 ### Trigger button
@@ -3465,7 +3467,7 @@ Import: `import {useClickableContainer} from '@astryxdesign/core/hooks';`
 Makes a container element clickable while preserving nested interactive element behavior. Solves the "nested interactive elements" problem: when a card is clickable but contains buttons/links, clicking those should NOT trigger the card's action. Detects interactive ancestors between the click target and the container, and ignores text selections. Supports href navigation (including middle-click and Ctrl/Cmd+click for new tabs).
 
 Do:
-- Attach onClick, onMouseUp and onPointerDown to the container element: full click handling including middle-click, and no touch pressed state for a press on a nested control.
+- Attach onClick, onMouseUp and onPointerDown to the container element: full click handling including middle-click, and no pressed state on the container for a mouse or pen press, or a finger press where the primary pointer is coarse, on a nested control.
 - Use inside ClickableCard or SelectableCard for the standard card interaction pattern.
 - For a pressable surface without Card chrome, such as a quoted message that jumps on press, compose it yourself: this hook on the surface; `usePressFeedback()` and `interactionOverlayStyles.backgroundColor` (from `@astryxdesign/core/utils`) on the same element for the hover tint and touch press; a native `<button>` (or an `<a>` for a destination) inside `VisuallyHidden` as the named control and interactiveRef; and `focusOutlineStyles.focusWithin` (from `@astryxdesign/core/utils`) on the surface for the shared focus ring, the one ClickableCard draws. The `Core/Hooks/useClickableContainer` story has the full recipe.
 
@@ -3484,7 +3486,7 @@ Parameters:
 Returns:
 - `onClick`: (event: MouseEvent<HTMLElement>) => void — Click handler to attach to the container element.
 - `onMouseUp`: (event: MouseEvent<HTMLElement>) => void — Mouse up handler to attach to the container (handles middle-click navigation for href).
-- `onPointerDown`: (event: PointerEvent<HTMLElement>) => void — Pointer down handler to attach to the container. On a container that paints its press with usePressFeedback, it drops a touch press that starts on a nested interactive element, which does not activate the container. A mouse :active press paint is unchanged. Without it, the container keeps its click rules and its pressed state for every press.
+- `onPointerDown`: (event: PointerEvent<HTMLElement>) => void — Pointer down handler to attach to the container. A press that starts on a nested interactive element does not activate the container, so the container shows no press for it: for a finger where the primary pointer is coarse it drops the usePressFeedback press, and for a mouse or a pen press with any button it turns off the :active paint of the shared press styles (interactionOverlayStyles and the press styles). A press on the container itself paints as before. Without it, the container keeps its click rules and its pressed state for every press.
 
 ### useClipboard
 
@@ -6528,7 +6530,7 @@ Don't:
 
 Parameters:
 - `options`: UseTruncationOptions (required) — Configuration object.
-- `options.maxLines`: number (required) — Maximum number of lines before truncation. 1 detects single-line overflow (scrollWidth against offsetWidth); values above 1 detect a -webkit-line-clamp cut by measuring the real content height with a Range, bypassing the clamped scrollHeight. 0 disables detection: isTruncated stays false and fullText stays empty.
+- `options.maxLines`: number (required) — Maximum number of lines before truncation. 1 detects single-line overflow (scrollWidth against offsetWidth); values above 1 detect a -webkit-line-clamp cut by reading the line boxes of the content with a Range, bypassing the clamped scrollHeight. In an untransformed frame, a line whose vertical center lies below the clamp counts, so block padding that is even above and below an inline child (a padded link), or differs by less than a line, does not. Under a transform the content height may decide, and a turn the check cannot detect (an offset-rotate, a turn inside a closed shadow root) still uses line centres. 0 disables detection: isTruncated stays false and fullText stays empty.
 - `options.isExpanded`: boolean = false — Pass true while the text is shown in full; the hook keeps reporting whether it is cut off when clamped.
 
 Returns:

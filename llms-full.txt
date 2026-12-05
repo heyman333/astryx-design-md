@@ -1,10 +1,10 @@
 # Astryx — Full Component Reference
 
-> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 269 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
+> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 270 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `d86d409` (2026-12-04) of https://github.com/facebook/astryx.
+Generated from commit `ac322c8` (2026-12-04) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -1128,13 +1128,14 @@ Do:
 
 Don't:
 - Use for navigation; use ClickableCard for that.
-- Use for a single-select group: each card is a checkbox, so assistive technology announces a multi-select group with one tab stop per card.
+- Build a single-select group from standalone cards: each one is a checkbox, so assistive technology announces a multi-select group with one tab stop per card. Give each card a `value` inside a single-choice card group instead.
 
 Props:
-- `label`: string (required) — Accessible name of the card's checkbox. Name the option the card stands for: a screen reader announces it with the checked state.
-- `isSelected`: boolean (required) — Controlled selection state.
-- `onChange`: (isSelected: boolean) => void (required) — Called when toggled.
-- `isDisabled`: boolean = false — Disables the card.
+- `label`: string (required) — Accessible name of the card's checkbox, or of its radio in a single-choice card group. Name the option the card stands for: a screen reader announces it with the checked state.
+- `isSelected`: boolean — Controlled selection state. Required for a standalone card; a card with a `value` takes it from its group instead.
+- `onChange`: (isSelected: boolean) => void — Called when toggled. Required for a standalone card; a card with a `value` asks its group instead.
+- `value`: string — The value this card stands for in its card group's `value`. It makes the card a member of the group around it, in place of `isSelected` and `onChange`: the group gives the card its selection, a radio or checkbox input, and its disabled default. Outside a group, a member card is unselected and disabled.
+- `isDisabled`: boolean = false — Disables the card. In a card group, a disabled group disables every member card, and an enabled group does not enable a card that disables itself.
 - `children`: ReactNode — Card content.
 - `padding`: 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10 = 4 — Inner padding.
 - `variant`: 'default' | 'transparent' | 'muted' | 'blue' | 'cyan' | 'gray' | 'green' | 'orange' | 'pink' | 'purple' | 'red' | 'teal' | 'yellow' = 'default' — Background color variant.
@@ -1508,7 +1509,7 @@ Props:
 - `as`: 'span' | 'p' | 'div' | 'label' | 'h1' | 'h2' | 'h3' = 'span' — HTML element to render.
 - `maxLines`: number = 0 — Maximum lines before truncation. 0 means no truncation. When set, shows a tooltip on hover if content is truncated.
 - `hasTruncateTooltip`: boolean | 'above' | 'below' | 'start' | 'end' = true — Controls tooltip behavior for truncated text. true shows the tooltip at the default position, false disables it, or a placement string ('above' | 'below' | 'start' | 'end') sets a specific position.
-- `wordBreak`: 'break-word' | 'break-all' — Word break behavior when truncating. Defaults to 'break-all' for single-line truncation, 'break-word' otherwise. Without truncation, a token longer than its line (a URL, an ID) wraps (`overflow-wrap: break-word`), so in ordinary flow text does not make the page scroll sideways. Inside a flex row, give the flex child `min-width: 0` so it can shrink. A container you style with `overflow-wrap: anywhere` does not reach this text; Astryx's own containers pass their wrap through.
+- `wordBreak`: 'break-word' | 'break-all' — Word break behavior when truncating. Defaults to 'break-word' for both single-line and multi-line truncation; pass 'break-all' when splitting inside words is intentional. Without truncation, a token longer than its line (a URL, an ID) wraps (`overflow-wrap: break-word`), so in ordinary flow text does not make the page scroll sideways. Inside a flex row, give the flex child `min-width: 0` so it can shrink. A container you style with `overflow-wrap: anywhere` does not reach this text; Astryx's own containers pass their wrap through.
 - `textWrap`: 'wrap' | 'nowrap' | 'balance' | 'pretty' — Text wrapping behavior.
 - `justify`: 'start' | 'center' | 'end' = 'start' — Text alignment (justification). Uses logical values (start/end) for i18n/RTL compatibility.
 - `hasCapsize`: boolean = false — Enable optical alignment using text-box-trim. Forces block display.
@@ -1561,6 +1562,7 @@ Do:
 - Label every entry once a tooltip shows more than one zone; a bare abbreviation is not always recognizable (Tokyo renders as "GMT+9", not "JST").
 - Use isLive for active dashboards or real-time feeds so the relative time stays accurate without a page refresh.
 - Reach for tooltipEntries when readers need to grab an exact value: an incident log or deploy record where someone pastes the UTC time or Unix seconds elsewhere; configuring entries turns the hover into copy-to-clipboard rows.
+- Pass href when the time opens what it dates, like a comment's permalink in a feed. Don't wrap a Timestamp in your own link: its hover card then needs a second tab stop inside the link.
 
 Don't:
 - Don't display raw Unix timestamps or ISO strings to users; always pass them through Timestamp to get a human-readable format.
@@ -1582,6 +1584,10 @@ Props:
 - `size`: '4xs' | '3xs' | '2xs' | 'xsm' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' — Explicit font size override. Overrides the size from type.
 - `color`: 'primary' | 'secondary' | 'disabled' | 'placeholder' | 'accent' | 'inherit' = 'secondary' — Text color.
 - `weight`: 'normal' | 'medium' | 'semibold' | 'bold' — Font weight override.
+- `href`: string — When set, the timestamp is a link to this destination, such as a comment's permalink. The link renders through the shared link component (`as`, else the LinkProvider component, else `<a>`), keeps the timestamp's color, and underlines on hover on hover-capable pointers. The link, not the `<time>`, takes the Tab stop and, when the timestamp has a hover card, is the card's trigger: the card opens on hover and on keyboard focus, and a tap on touch follows the link. Event props, onClick included, stay on the `<time>` element, so put navigation work in the link component. A destination that the shared navigation rule rejects renders no link.
+- `as`: LinkComponentType — Custom link component used when `href` is set (e.g. `next/link`). Overrides the provider-level LinkProvider default. Only applies with an accepted `href`. The component must render an anchor and pass `ref`, `className` and `style` to it: the hover card attaches there, and the link's look comes through them.
+- `target`: string — Link target attribute. Only applies with `href`. A '_blank' target adds `noopener noreferrer` to rel, as Link does.
+- `rel`: string — Link rel attribute. Only applies with `href`.
 
 ### Token
 
@@ -1660,7 +1666,7 @@ Props:
 - `display`: 'inline' | 'block' = 'block' — Display type. Silently overridden to 'block' when maxLines > 0 or hasCapsize is true.
 - `maxLines`: number = 0 — Maximum lines before truncation. 0 means no truncation. When set, shows a tooltip on hover if content is truncated.
 - `hasTruncateTooltip`: boolean | 'above' | 'below' | 'start' | 'end' = true — Controls tooltip behavior for truncated text. true shows the tooltip at the default position, false disables it, or a placement string ('above' | 'below' | 'start' | 'end') sets a specific position.
-- `wordBreak`: 'break-word' | 'break-all' — Word break behavior when truncating. Defaults to 'break-all' for single-line truncation, 'break-word' otherwise. Without truncation, a token longer than its line (a URL, an ID) wraps (`overflow-wrap: break-word`), so in ordinary flow text does not make the page scroll sideways. Inside a flex row, give the flex child `min-width: 0` so it can shrink. A container you style with `overflow-wrap: anywhere` does not reach this text; Astryx's own containers pass their wrap through.
+- `wordBreak`: 'break-word' | 'break-all' — Word break behavior when truncating. Defaults to 'break-word' for both single-line and multi-line truncation; pass 'break-all' when splitting inside words is intentional. Without truncation, a token longer than its line (a URL, an ID) wraps (`overflow-wrap: break-word`), so in ordinary flow text does not make the page scroll sideways. Inside a flex row, give the flex child `min-width: 0` so it can shrink. A container you style with `overflow-wrap: anywhere` does not reach this text; Astryx's own containers pass their wrap through.
 - `textWrap`: 'wrap' | 'nowrap' | 'balance' | 'pretty' — Text wrapping behavior.
 - `justify`: 'start' | 'center' | 'end' = 'start' — Text alignment (justification). Uses logical values (start/end) for i18n/RTL compatibility.
 - `hasCapsize`: boolean = false — Enable optical alignment using text-box-trim. Forces block display.
@@ -1784,7 +1790,7 @@ Props:
 
 Import: `import {Progress bar} from '@astryxdesign/core/ProgressBar';`
 
-A horizontal bar showing the completion progress of a task. Use it for operations where the duration is known, or as an animated indicator when progress can't be calculated. Supports semantic color variants, value labels, and custom formatting. Under a finger a new value animates as on iOS: linearly, in proportion to how far it moves (a full track takes one second at the theme's default tempo), and the fill keeps a minimum visible length above zero.
+A horizontal bar showing the completion progress of a task. Use it for operations where the duration is known, or as an animated indicator when progress can't be calculated. Supports semantic color variants, value labels, and custom formatting.
 
 Do:
 - Use a determinate bar when the total amount of work is known, and indeterminate when it's not.
@@ -3116,6 +3122,38 @@ Props:
 - `controlClassName`: string — Class name for the role="radiogroup" element.
 - `controlStyle`: CSSProperties — Inline styles for the role="radiogroup" element.
 - `ref`: React.Ref<HTMLDivElement> — Ref forwarded to the role="radiogroup" element.
+
+### SelectableCardGroup
+
+Import: `import {SelectableCardGroup} from '@astryxdesign/core/SelectableCardGroup';`
+
+Use it for a choice among a few rich options shown as cards: a plan, an appearance, a layout. One choice gives users the radio-group keyboard and the position they expect; use `multiple` when several cards can be on.
+
+Do:
+- Give every card a `label` that names its option; it is the radio or checkbox name screen readers speak.
+- Start a single choice with a value when the product has a sensible default, so the tab stop lands on it.
+
+Don't:
+- Put buttons or links inside the cards; the whole card is the radio or checkbox target.
+- Use it for navigation or actions; use ClickableCard for those.
+
+Props:
+- `label`: string (required) — The group's visible label and accessible name.
+- `type`: 'single' | 'multiple' = 'single' — `single`: a radio group with one value. `multiple`: a group of checkboxes with any number of values.
+- `value`: string | null | ReadonlyArray<string> (required) — The chosen value (`single`, `null` while none is chosen) or values (`multiple`).
+- `onChange`: (value: string) => void | (value: string[]) => void (required) — Called with the chosen value (`single`) or the new list of values (`multiple`).
+- `isLabelHidden`: boolean = false — Hides the label visually; it still names the group.
+- `description`: string — Helper text under the label, linked to the group.
+- `htmlName`: string — The name the group's value is submitted under. The radios group by a generated name. Defaults to a generated one.
+- `isDisabled`: boolean = false — Disables every card; they stay focusable and announce disabled.
+- `orientation`: 'horizontal' | 'vertical' = 'horizontal' — `horizontal` wraps the cards in rows; `vertical` stacks them.
+- `children`: ReactNode (required) — SelectableCard cards, each with a `value` in place of isSelected and onChange.
+- `containerXstyle`: StyleXStyles — StyleX styles for the Field box around the label, description and cards (margins, positioning, sizing). The group composes Field, so it takes no root xstyle, className or style.
+- `containerClassName`: string — Class name for the Field box. Same targeting as containerXstyle.
+- `containerStyle`: CSSProperties — Inline styles for the Field box. Same targeting as containerXstyle.
+- `controlXstyle`: StyleXStyles — StyleX styles for the group element (role="radiogroup" or role="group") that lays out the cards. Never a card or its input.
+- `controlClassName`: string — Class name for the group element that lays out the cards.
+- `controlStyle`: CSSProperties — Inline styles for the group element that lays out the cards.
 
 ### TextInput
 
@@ -4505,7 +4543,7 @@ Stack item for controlling individual item behavior within a stack. Supports pol
 
 Props:
 - `size`: 'static' | 'fill' = 'static' — Flex grow behavior: static keeps natural size, fill expands to consume remaining space.
-- `isScrollable`: boolean = false — Enables scrollable overflow (overflow: auto). StackItem already applies the flex min-height/min-width reset, so <StackItem size="fill" isScrollable> is a complete scroll region. Matches isScrollable on LayoutContent and LayoutPanel. While its content overflows, a div or span item is a group named by aria-label, or by a translated "Content"; another element keeps its own role.
+- `isScrollable`: boolean = false — Enables scrollable overflow (overflow: auto). StackItem already applies the flex min-height/min-width reset, so <StackItem size="fill" isScrollable> is a complete scroll region. Matches isScrollable on LayoutContent and LayoutPanel. While its content overflows, a div or span item with no role is a group named by aria-label, or by a translated "Content"; a caller role is kept and takes only the aria-label the caller sets; another element keeps its own role.
 - `crossAlignSelf`: 'start' | 'center' | 'end' | 'stretch' — Override the cross-axis alignment for this individual item, ignoring the parent stack alignment.
 - `as`: ElementType = 'div' — HTML element to render as the item wrapper.
 - `children`: ReactNode — Item content.

@@ -1,10 +1,10 @@
 # Astryx — Full Component Reference
 
-> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 270 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
+> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 273 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `ac322c8` (2026-12-04) of https://github.com/facebook/astryx.
+Generated from commit `5c8984b` (2026-12-05) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -640,6 +640,38 @@ Props:
 - `onExpandedChange`: (isExpanded: boolean) => void — Callback fired when the expanded state changes.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value, not an inline style object like style={{}}.
 
+### Marker surface
+
+Import: `import {Marker surface} from '@astryxdesign/core/CommentPin';`
+
+Use CommentPin as the interactive anchor for comments attached to images, documents, canvases, table regions, or content margins. Pass the distinct participants (lead first), the total number of threads the host grouped at that anchor, and how many of them are unread. The component intentionally has no coordinates, anchor IDs, thread IDs, clustering algorithm, resolved state, or popover: those stay with the product so the same marker can sit over transformed media or in normal document layout. Render a pin only for discussion that should show; to hide resolved threads, stop rendering their pins. Participant Avatars and the overflow circle suppress their own tooltips and interaction; the pin is the only button and its label is the complete action name.
+
+Do:
+- Pass the lead commenter first. For a group, pass every distinct participant ordered by how well they help users recognize the cluster; the pin shows up to three circles and summarizes the rest with an ellipsis.
+- Write a complete label that names the action and relevant context, such as “Open 4 grouped annotations from Ada and Lin”.
+- Keep coordinates, zoom/rotation transforms, collision handling, group membership, and which thread is open in the host; position the pin with layout composition or xstyle.
+- Map an absolute anchor coordinate to the pin’s logical bottom-start corner, not its center. In a margin, place the pin’s inline-start edge at the anchor and translate it upward by its full height. Over media, which does not mirror, place it with physical `left` and `top` and, in right-to-left, translate it back by its own width too.
+- Open each pin’s area through onClick and pass its open state to isHighlighted. For a usePopover thread, also spread its triggerProps and triggerRef on the pin; a light-dismiss popover closes when another pin opens its own. For an inline thread, spread useCollapsible’s triggerProps on the pin and its regionProps on the thread. Pins that share one side panel each pass aria-expanded for their own thread and aria-controls with the panel’s regionProps id, so a screen reader hears whether that pin’s thread is open.
+- Hide resolved discussion by not rendering its pins. If the pin you remove has focus, move focus first: to the thread’s entry in your comments list, the next pin, or the annotated content.
+- Treat threadCount as quantity only. The Avatar identities stay primary even when the total is large.
+- Pass unreadCount whenever represented threads have unread activity. Its accent dot keeps unread work visible beside the total; repeat the unread count in label.
+
+Don't:
+- Use an ordinal number as the marker identity. Numbering becomes unstable and hard to scan as annotations are inserted, removed, filtered, or grouped.
+- Put interactive Avatar links or buttons inside the marker. The marker root owns the one action and accessible name.
+- Slice participants yourself to control the overflow. Pass every distinct participant so the ellipsis appears exactly when more than three people participate, and name the hidden people in label.
+
+Props:
+- `label`: string (required) — Required accessible action name and hover/focus tooltip. Include grouped or unread context when it changes the action meaning, for example “Open 4 grouped annotations from Ada and Lin, 2 unread”.
+- `participants`: readonly [CommentUser, ...CommentUser[]] (required) — Non-empty ordered participants, lead first. A single pin renders the first. A grouped pin renders distinct IDs as an AvatarGroup of at most three circles: every participant when three or fewer are distinct, otherwise the first two plus an ellipsis overflow circle. Pass every distinct participant so the overflow appears exactly when more than three people participate. These are the same CommentUser records Comments takes; the pin reads id, name, and the optional src image.
+- `size`: 'sm' | 'md' | 'lg' = 'sm' — Pin height on the element-size scale: sm 28px, md 32px, lg 36px, with 20px, 24px, and 28px participant circles. Padding is equal on every side, so the avatars and overflow sit the same distance from each edge; the trailing count or unread dot adds a little end padding so it never crowds the edge.
+- `threadCount`: number = 1 — Total represented threads. A finite positive integer above one switches to grouped presentation and displays the exact count. The host still owns the clustering policy.
+- `unreadCount`: number = 0 — Represented threads with unread activity. When above zero, an accent status dot appears at the end of the pin, after the thread total or the single participant; the number itself is not shown. Invalid values are ignored and values above threadCount are capped. Repeat the unread context in label.
+- `isHighlighted`: boolean = false — Draws the pin as the current annotation target: a solid 2px accent outline outside the pin, keeping its elevation; the shared offset focus outline remains farther outside for keyboard focus. Visual only. Pass the open state of the area the pin opens, such as `isHighlighted={thread.isOpen}`.
+- `isDisabled`: boolean = false — Disables activation: the pin exposes aria-disabled, keeps its tab stop, and blocks every activation path. Useful for a pending anchor before its thread exists.
+- `onClick`: MouseEventHandler<HTMLButtonElement> — Opens or closes the area the pin annotates: the `toggle` of `usePopover`, or a setter for an inline thread or a side panel. CommentPin owns no comments, open state, or panel.
+- `xstyle`: StyleXStyles — StyleX layout customization for the button root. Hosts may position it over content or in a margin. In a margin, an anchor maps to the logical bottom-start corner: place the inline-start edge at the anchor and translate the pin upward by its full height. Over media such as an image, which does not mirror, use physical `left` and `top` for the anchor, and in right-to-left also translate the pin back by its own width, so its bottom-start corner stays on the same point.
+
 ### useChatDictation
 
 Import: `import {useChatDictation} from '@astryxdesign/core/Chat';`
@@ -938,7 +970,7 @@ Props:
 - `isDisabled`: boolean — Whether the send button is disabled. Defaults to !canSend from context.
 - `onSend`: () => void — Called when the user clicks send. Defaults to context onSubmit.
 - `onStop`: () => void — Called when the user clicks stop during streaming. Defaults to context onStop.
-- `sendIcon`: ReactNode — Custom icon for the send state. Defaults to the arrowUp icon (theme icons, else a registered or built-in drawing).
+- `sendIcon`: ReactNode — Custom icon for the send state. Defaults to the arrowUp icon when sendIcon is undefined and no theme maps the chat-send-button-send slot; a theme mapping replaces arrowUp, and an explicit sendIcon replaces both. null hides the glyph, which is the button's only visible content; screen readers still announce Send. Use null only when a theme or caller paints the send affordance through the button's own styling (theme components styling or xstyle), never on a bare button. Paint it with a property other than background-image, which carries the hover and pressed overlay, and only while the send state shows (not while isStopShown).
 - `stopIcon`: ReactNode — Custom icon for the stop state. Defaults to the stop icon (theme icons, else a registered or built-in drawing).
 - `size`: 'sm' | 'md' = 'md' — Button size.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value: not an inline style object like style={{}}.
@@ -1025,7 +1057,7 @@ Do:
 - Enable scroll-snap when each item should land precisely at the start edge, like a gallery or product list.
 - For iOS paging under a finger and on a trackpad swipe, pass hasSnap={useSnapPaging()} from @astryxdesign/core/SnapPaging. A flick moves one view, or one item with useSnapPaging({pages: 'item'}). A mouse wheel keeps native snapping. Only a carousel given it loads the paging code.
 - Reach for hasLoop on small, cyclable sets like a photo gallery, where wrapping past the last item back to the first feels natural.
-- Always provide an aria-label that describes what the carousel contains, like "Featured products" or "Team members".
+- Give a label that says what the carousel contains, like "Featured products" or "Team members". Without one, the region takes the translated default name ("Carousel").
 - Carousel implements the WAI-ARIA APG carousel pattern (https://www.w3.org/WAI/ARIA/apg/patterns/carousel/) without auto-rotation: the region is labelled and carries aria-roledescription="carousel", each item is a group named "Slide N of M", and the scroll container is a tab stop while its content overflows, so keyboard users can pan it with the arrow keys; while everything fits it stays out of the tab order.
 - Use a consistent gap and item width so the carousel looks intentional, not like content overflowing by accident.
 - Trust the built-in navigation: trackpad users can swipe horizontally, and mouse users can hold Shift while scrolling the wheel to move through items.
@@ -1043,7 +1075,7 @@ Props:
 - `hasLoop`: boolean = false — Wrap-around scrolling: next at the end scrolls to the start, prev at the start scrolls to the end. Buttons stay visible at both edges. Only engages when content overflows.
 - `hasSnap`: boolean | SnapPaging = false — Snap each child to the start edge. hasSnap uses native CSS scroll snap. hasSnap={useSnapPaging()} adds iOS paging under a finger and on a trackpad swipe, on the same stops: a flick moves one view, or one item with useSnapPaging({pages: 'item'}). Only that value loads the paging code.
 - `padding`: 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10 — Inline padding inside the scroll container, with matching scroll-padding so snap points align to the content edge.
-- `aria-label`: string = 'Carousel' — Accessible label for the carousel region.
+- `label`: string = 'Carousel' — Names the carousel region for assistive technology, such as "Featured products".
 - `ref`: React.Ref<HTMLDivElement> — Ref forwarded to the root element.
 - `handleRef`: React.Ref<CarouselHandle> — Imperative handle exposing scrollNext(), scrollPrev(), scrollTo(index), canScrollNext(), and canScrollPrev() for programmatic scroll control.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value.
@@ -1189,7 +1221,7 @@ Props:
 - `fallbackSrc`: string — Fallback image when primary fails.
 - `name`: string — User name for initials and alt text.
 - `alt`: string — Alt text (falls back to name).
-- `size`: 'xsm' | 'sm' | 'md' | 'lg' | 'xl' | 16 | 20 | 24 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180 = 'md' — Avatar size: named sizes are 'xsm' (20px), 'sm' (24px), 'md' (36px), 'lg' (48px), and 'xl' (128px); numeric sizes must be one of the pixel values listed in the type. Inside an AvatarGroup, the group's size always overrides this prop, including when the group uses its default size.
+- `size`: 'xsm' | 'sm' | 'md' | 'lg' | 'xl' | 16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180 = 'md' — Avatar size: named sizes are 'xsm' (20px), 'sm' (24px), 'md' (36px), 'lg' (48px), and 'xl' (128px); numeric sizes must be one of the pixel values listed in the type. Inside an AvatarGroup, the group's size always overrides this prop, including when the group uses its default size.
 - `shape`: 'circle' | 'rounded' | 'square' = 'circle' — Shape variant of the avatar. 'circle' (default) stays fully round. 'rounded' uses the element radius token so it matches UI corner rounding and can be set globally via theme. 'square' has no radius. Status dot positioning adapts automatically: 4-o'clock on circle, bottom-right corner on rounded/square.
 - `status`: ReactNode — Corner content for status indicators. AvatarStatusDot reports its `label` to the avatar, which composes it into the accessible name (e.g. "Jane Doe, Online") so screen readers announce the status. Reporting goes through context, so it still works when the dot sits inside a wrapper component of your own.
 - `tooltip`: string | boolean = true — Tooltip shown on hover and keyboard focus. Omitted or true shows the avatar's name; a string shows that text instead; false shows no tooltip. Not auto-disabled when wrapped in your own Tooltip/HoverCard. Set tooltip={false} if you supply your own overlay. No tooltip is shown when tooltip is true/omitted and there is no name.
@@ -1218,7 +1250,7 @@ Don't:
 
 Props:
 - `children`: ReactNode (required) — Avatar children, optionally followed by one AvatarGroupOverflow. Consumers handle slicing to the desired visible count.
-- `size`: 'xsm' | 'sm' | 'md' | 'lg' | 'xl' | 16 | 20 | 24 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180 = 'md' — Size applied to all avatars: named sizes are 'xsm' (20px), 'sm' (24px), 'md' (36px), 'lg' (48px), and 'xl' (128px); numeric sizes must be one of the pixel values listed in the type. The group's size always overrides each child Avatar's size, including when the group uses its default size.
+- `size`: 'xsm' | 'sm' | 'md' | 'lg' | 'xl' | 16 | 20 | 24 | 28 | 32 | 36 | 40 | 48 | 60 | 64 | 72 | 96 | 128 | 144 | 180 = 'md' — Size applied to all avatars: named sizes are 'xsm' (20px), 'sm' (24px), 'md' (36px), 'lg' (48px), and 'xl' (128px); numeric sizes must be one of the pixel values listed in the type. The group's size always overrides each child Avatar's size, including when the group uses its default size.
 - `shape`: 'circle' | 'rounded' | 'square' = 'circle' — Shape applied to all avatars via context, overriding each avatar's own shape prop. Also applied to AvatarGroupOverflow's "+N" indicator.
 - `ref`: React.Ref<HTMLDivElement> — Ref forwarded to the root element.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization.
@@ -3330,6 +3362,100 @@ Props:
 - `controlStyle`: CSSProperties — Inline styles for the visual control box.
 - `presentation`: 'popover' | 'bottom-sheet' | 'adaptive' = 'adaptive' — How the field presents its choices. adaptive (the default) uses the bottom sheet on compact touch screens and the popover otherwise, resolved the same way Selector resolves it; the server render and the hydrating render are the popover. popover is the inline combobox with its anchored suggestion menu on every device. bottom-sheet replaces it on every device with a field showing the selected tokens, whose trigger opens one tall modal sheet: a search row on top, full-width checkbox rows that keep their place while the sheet is open, a Create row with hasCreate, and a footer pinned in every state with a confirmed Clear all and Save; the sheet edits a draft, so onChange fires once, when Save commits it, and a swipe, scrim or Escape close of a changed draft asks before discarding. In the sheet presentation the field box holds the trigger, the tokens and endContent, and keeps the box, theming target and focus ring of the inline field; the trigger is the control: ref, id, aria-* and data-* reach it, and ref receives the trigger button there, so type it Ref<HTMLInputElement | HTMLButtonElement>, which the component accepts (TokenizerProps keeps its released input ref type). endContent sits at the inline end of the field and renderToken renders its tokens, as in the inline field; their own controls act without opening the sheet. renderItem, hasClear (the sheet has its own Clear all), hasEntriesOnFocus, menuWidth, menu, onOpenChange, tokenOverflowBehavior (the field wraps its tokens) and hasAutoFocus have no surface in the sheet, and the field warns once in development when they are passed. Pass presentation="popover" to keep the inline field and those props on every device.
 
+### TransferList
+
+Import: `import {TransferList} from '@astryxdesign/core/TransferList';`
+
+Use TransferList directly only in a deliberately custom ComplexSelector surface, such as table column settings with saved views, presets, or a custom footer; TransferListSelector covers the common field. TransferList commits each change to its controlled value at once, so keep a draft yourself when the surface needs Apply and Cancel.
+
+Do:
+- Use TransferList directly inside ComplexSelector only when the surface needs custom structure such as saved views, presets, headers, or footer actions. Keep applied and draft state separate and reset the draft whenever the surface opens.
+- Use isTransferDisabled and the reorderable object's isReorderable independently: isTransferDisabled pins an option to its panel, and isReorderable keeps an option in its place. Provide disabledMessage when a transfer is unavailable so the constraint is discoverable; a row that keeps its place shows no reorder handle, so say why in its content when it matters.
+- Without `reorderable`, the selected rows keep their order. Pass `reorderable={createReorderable({onReorder, isReorderable})}` to let people reorder them, and return false from the object's isReorderable(value) for a value that keeps its place.
+- Commit add, remove, and bulk changes immediately. A drag leaves the rows still: the row dims in place, a copy of it follows the finger or pointer, and an insertion line marks where it would land; the reorderable object's onReorder runs once on release.
+
+Props:
+- `label`: string (required) — Accessible name for the complete transfer control.
+- `isLabelHidden`: boolean = false — Visually hides the control label while retaining its accessible name.
+- `description`: string — Supporting guidance shown below the control label.
+- `options`: readonly TransferListOption<T>[] (required) — Complete option pool with optional metadata, grouping, transfer constraints, and reorder constraints.
+- `value`: readonly T[] (required) — Selected option values in display order.
+- `onChange`: (nextValue: T[]) => void (required) — Called immediately after a permitted option is added, removed, or bulk changed. Moves go to the reorderable object's onReorder instead.
+- `selectedLabel`: string = 'Selected' — Heading and accessible name for the selected list.
+- `availableLabel`: string = 'Available' — Heading and accessible name for the available list.
+- `hasSearch`: boolean = false — Shows a shared search field that filters both lists by label, description and group.
+- `isDisabled`: boolean = false — Disables every transfer, reorder, Clear, Add all and search control. The row controls and the search field stay focusable.
+- `searchLabel`: string — Accessible label for the shared search field.
+- `searchPlaceholder`: string = 'Search...' — Placeholder shown in the shared search field.
+- `reorderable`: Reorderable<T> — Makes the selected options reorderable through a handle on each row: pass the object createReorderable makes. Its handle option places the handle at each row's end (default) or start; the handle always shows unless the option's revealBehavior is 'adaptive', which shows it on hover or focus where the primary pointer is fine. Its isReorderable(value) decides which options move (one it rejects at either end of the list also keeps the others from moving past it), and each move goes to its onReorder({key, to}), to being the index of the value in value after the move. Without it, the selected options keep their order.
+- `hasSelectAll`: boolean = false — Shows Add all for transfer-enabled available options.
+- `hasClear`: boolean = false — Shows Clear for transfer-enabled selected options; transfer-disabled values remain selected.
+- `renderOption`: (option: TransferListOption<T>) => ReactNode — Customizes row content without replacing built-in actions and constraints.
+- `selectedEmptyText`: string = 'No selected options' — Message shown when the selected list is empty.
+- `availableEmptyText`: string = 'No available options' — Message shown when every option has been selected.
+- `emptySearchText`: ReactNode = 'No results' — Shown in a list while the search matches none of its options. An element can carry a link or an action.
+- `xstyle`: StyleXStyles — StyleX styles for the TransferList root.
+
+### TransferListSelector
+
+Import: `import {TransferListSelector} from '@astryxdesign/core/TransferList';`
+
+Use TransferListSelector by default for medium-to-large, inspectable sets where membership and selected order need explicit control. Immediate behavior commits each edit and renders no footer. Choose staged behavior when users must review a set of changes before Apply. Use TransferList directly only in a deliberately custom ComplexSelector surface, such as table column settings with saved views and a custom footer.
+
+Do:
+- Start with immediate behavior. Add, remove, and bulk changes call onChange as they occur and moves call the reorderable object's onReorder, and closing or dismissing the popover keeps those committed changes.
+- Set commitBehavior="staged" when the complete selection should be reviewed or persisted as one transaction. Apply commits a changed draft; Cancel, Escape, and light dismiss discard it.
+- Use TransferList directly inside ComplexSelector only when the surface needs custom structure such as saved views, presets, headers, or footer actions. Keep applied and draft state separate and reset the draft whenever the surface opens.
+- Use isTransferDisabled and the reorderable object's isReorderable independently: isTransferDisabled pins an option to its panel, and isReorderable keeps an option in its place. Provide disabledMessage when a transfer is unavailable so the constraint is discoverable; a row that keeps its place shows no reorder handle, so say why in its content when it matters.
+- Keep rows concise and single-line. Use option description as searchable metadata, or renderOption when richer visible content is necessary.
+- Commit add, remove, and bulk changes immediately. A drag leaves the rows still: the row dims in place, a copy of it follows the finger or pointer, and an insertion line marks where it would land; the reorderable object's onReorder runs once on release.
+
+Don't:
+- Use commitBehavior as a presentation or container choice. Both values render the same selector popover; use explicit composition for a different shell.
+- Use a transfer list for a handful of simple choices; CheckboxInput or MultiSelector is more compact.
+
+Props:
+- `label`: string (required) — Accessible field label shown outside the popover unless isLabelHidden is true.
+- `options`: readonly TransferListOption<T>[] (required) — Complete option pool. Each option has value and label, with optional searchable description metadata, group, an isTransferDisabled constraint, and disabledMessage. Which options keep their place is the reorderable object's isReorderable.
+- `value`: readonly T[] (required) — Committed selected values in display order. In staged behavior this is the applied value copied into a local draft when the selector opens.
+- `onChange`: (nextValue: T[]) => void (required) — Called after every permitted list edit in immediate behavior, or once when Apply commits a changed draft in staged behavior.
+- `commitBehavior`: 'immediate' | 'staged' = 'immediate' — Controls when changes commit. Immediate updates on each list edit without a footer; staged waits for Apply and supports Cancel or dismiss.
+- `triggerLabel`: ReactNode = `${value.length} selected` — Content shown in the closed selector trigger.
+- `description`: string — Supporting field guidance shown with the external label.
+- `isLabelHidden`: boolean = false — Visually hides the field label while preserving its accessible name.
+- `selectedLabel`: string = 'Selected' — Heading and accessible name for the selected list.
+- `availableLabel`: string = 'Available' — Heading and accessible name for the available list.
+- `hasSearch`: boolean = false — Shows a shared search field that filters both lists by label, description and group.
+- `searchLabel`: string = 'Search ' followed by label — Accessible label for the shared search field.
+- `searchPlaceholder`: string = 'Search...' — Placeholder shown in the shared search field.
+- `reorderable`: Reorderable<T> — Makes the selected options reorderable: pass the object createReorderable makes. Each selected row ends with a reorder handle, or starts with it when the object's handle.placement is 'start': on a touch screen hold the handle for a moment, then drag; a mouse drags at once; a tap, a click, Space or Enter on a handle turns on reorder mode for its row, in which each arrow key (or each move in the hint below the handle) moves it a place, and Escape, Done or another activation ends the mode, keeping the moves. The object's isReorderable(value) says which values move: one it rejects has no handle, and at either end of the selected list it also keeps the others from moving past it. In immediate behavior each move goes to the object's onReorder({key, to}); in staged behavior the selector moves its draft instead, so Cancel drops the move with the draft and Apply commits it through onChange. Reordering pauses while a search filters the panel. Without it, the selected options keep their order.
+- `hasSelectAll`: boolean = false — Shows Add all and adds every transfer-enabled available option to the current selection.
+- `hasClear`: boolean = false — Shows Clear and removes every transfer-enabled selected option from the current selection.
+- `renderOption`: (option: TransferListOption<T>) => ReactNode — Customizes row content while retaining built-in labels, actions, constraints, and reorder interaction.
+- `selectedEmptyText`: string = 'No selected options' — Message shown when the selected list is empty.
+- `availableEmptyText`: string = 'No available options' — Message shown when every option has been selected.
+- `emptySearchText`: ReactNode = 'No results' — Shown in a list while the search matches none of its options. An element can carry a link or an action.
+- `applyLabel`: string = 'Apply' — Label for the staged Apply action. Only valid with commitBehavior="staged".
+- `cancelLabel`: string = 'Cancel' — Label for the staged Cancel action. Only valid with commitBehavior="staged".
+- `size`: 'sm' | 'md' | 'lg' = 'md' — Trigger and field size.
+- `width`: SizeValue = 'min(41rem, calc(100vw - 32px))' — Width of the field and its popup; both track this one value.
+- `placement`: 'above' | 'below' | 'start' | 'end' = 'below' — Popover placement relative to the trigger.
+- `isOptional`: boolean — Marks the field optional.
+- `isRequired`: boolean — Marks the field required.
+- `isDisabled`: boolean — Disables the selector trigger and transfer interaction.
+- `isLoading`: boolean — Shows loading state on the trigger and disables transfer interaction while busy.
+- `status`: {type: 'warning' | 'error' | 'success', message?: string} — Validation status for the field.
+- `statusVariant`: 'attached' | 'detached' | 'tooltip' — Placement treatment for the status message.
+- `labelTooltip`: string — Tooltip text displayed next to the field label.
+- `changeAction`: (value: T[]) => void | Promise<void> — Optional async action run after each immediate commit or a changed staged Apply; drives optimistic and busy state. While it is pending, the list's add, remove, Add all and Clear actions stay focusable but are busy: they make no change and announce none.
+- `containerXstyle`: StyleXStyles — StyleX styles for the field container (label, control, and status together). No effect in a `horizontal-labels` FormLayout. Root `xstyle`, `className`, and `style` are not accepted.
+- `containerClassName`: string — Class name for the field container. Same targeting as `containerXstyle`.
+- `containerStyle`: CSSProperties — Inline styles for the field container. Same targeting as `containerXstyle`.
+- `controlXstyle`: StyleXStyles — StyleX styles for the external selector's bordered control box.
+- `controlClassName`: string — Class name applied to the external selector's control box.
+- `controlStyle`: CSSProperties — Inline styles applied to the external selector's control box.
+- `data-testid`: string — Test ID for the selector trigger button, which also takes `ref`, `id`, other `data-*` and `aria-*` attributes, and DOM event handlers.
+
 ### CheckboxListItem (subcomponent/hook)
 
 Import: `import {CheckboxListItem} from '@astryxdesign/core/CheckboxList';`
@@ -3558,8 +3684,10 @@ Reusable hook that encapsulates the collapsible state machine. Supports three mo
 Do:
 - Use the hook directly when building custom collapsible components that need Astryx collapsible behavior without Collapsible wrapper.
 - For accordion behavior, wrap items in CollapsibleGroup and pass unique value props.
+- When a button elsewhere on the page opens an inline area or a side panel, spread triggerProps on the button and regionProps on the area, so a screen reader hears whether the area is open.
 
 Don't:
+- Write aria-expanded or aria-controls by hand on a button that useCollapsible drives; triggerProps already carries both.
 - Pass local isOpen, defaultIsOpen, or onOpenChange expecting them to run for a value-bound group item; the group owns that state and notification path.
 - Implement your own open/close state when useCollapsible already provides it; the hook handles group coordination automatically.
 
@@ -3571,6 +3699,9 @@ Returns:
 - `isEnabled`: boolean — Whether collapsible behavior is active.
 - `isOpen`: boolean — Whether the content is currently expanded.
 - `toggle`: () => void — Toggle open/closed state. Dispatches to group, controlled callback, or internal state.
+- `setIsOpen`: (next: boolean) => void — Set the open state, for a region whose own close control reports false, such as a Drawer’s onOpenChange. Dispatches like toggle; when the caller controls the state, it only calls onOpenChange.
+- `triggerProps`: {onClick?: () => void; 'aria-expanded'?: boolean; 'aria-controls': string} — Spread on a separate button that opens the region. The button then says whether the region is open and points at it, with no aria-* of your own. While the hook is not collapsible, they carry only aria-controls, with no open state and no click.
+- `regionProps`: {id: string} — Spread on the element the trigger opens: an inline area or a Drawer. The id stays the same for the hook’s life, so the pointer names the region whether or not it is rendered. The hook writes no hiding; that element decides how it hides.
 
 ### useContainerReveal
 
@@ -3990,6 +4121,7 @@ Returns:
 - `animate`: (target: {x?, y?, scale?, rotate?, opacity?}, options?: {velocity?}) => Promise<void> — Springs the given channels to `target` from wherever they are on screen, on the state-change motion Astryx's components use, and resolves when they arrive (or as soon as a later call takes them over). `x` and `y` are px, `scale` is 1 at the element's size, `rotate` is degrees and `opacity` runs from 0 to 1. Pass `velocity` (units per second, such as a drag's release velocity) to start with it; without it a channel keeps the velocity it has on screen, so interrupting a motion never jumps.
 - `decay`: (velocity: {x?, y?, scale?, rotate?, opacity?}) => Promise<void> — Coasts the given channels from a release velocity in their units per second, slowing as a scroll view's momentum does, and resolves when they stop (or as soon as a later call takes any of them over); opacity stops at 0 or 1. The distance follows from the velocity: use it to fling something away, then remove or reset it.
 - `set`: (values: {x?, y?, scale?, rotate?, opacity?}) => void — Puts the given channels at these values at once, ending their motion: follow a finger with it, frame by frame.
+- `shift`: (offsets: {x?, y?, scale?, rotate?, opacity?}) => void — Moves the given channels by these amounts at once, as when the layout moves the element under them, and keeps their motion. A spring goes on from the shifted value with its velocity and target. A coast shifts whole, except opacity, which coasts on from the shifted value and still stops at 0 or 1. A channel at rest takes the amount and stays. After a layout change that moved the element down by `dy`, `shift({y: -dy})` keeps it where it was drawn. No promise resolves.
 - `get`: () => {x, y, scale, rotate, opacity} — Every channel's value on screen now.
 - `getVelocity`: () => {x, y, scale, rotate, opacity} — Every channel's velocity on screen now, in units per second.
 - `stop`: () => void — Halts every channel where it is on screen.
@@ -4081,7 +4213,7 @@ Parameters:
 - `ref`: RefObject<HTMLElement | null> (required) — The ref of the one element to animate, the same ref you pass to the element: another hook, such as a gesture hook, can take it too, so a drag and an animation share one element. After every render the animator follows the element behind it. When the element unmounts its motion stops and its values return to rest, so a remount starts at rest, and so does a node that replaces it. Before the element mounts, and while it is unmounted, every call does nothing and `animate` and `decay` resolve at once.
 
 Returns:
-- `animator`: AnimatorHandle — The element's animator, the same object on every render: `animate(target, {velocity?})` springs channels to a target on the state-change motion Astryx's components use, `decay(velocity)` coasts them from a release velocity, `set(values)` jumps them, `get()` and `getVelocity()` read them, and `stop()` halts them. The channels are `x` and `y` (px), `scale` (1 at the element's size), `rotate` (degrees) and `opacity` (0 to 1). `animate` and `decay` return a promise that resolves when the motion ends. Calling it never re-renders the component. Calls before the ref attaches do nothing and resolve at once.
+- `animator`: AnimatorHandle — The element's animator, the same object on every render: `animate(target, {velocity?})` springs channels to a target on the state-change motion Astryx's components use, `decay(velocity)` coasts them from a release velocity, `set(values)` jumps them, `shift(offsets)` moves them by these amounts as a layout change does while their motion goes on, `get()` and `getVelocity()` read them, and `stop()` halts them. The channels are `x` and `y` (px), `scale` (1 at the element's size), `rotate` (degrees) and `opacity` (0 to 1). `animate` and `decay` return a promise that resolves when the motion ends. Calling it never re-renders the component. Calls before the ref attaches do nothing and resolve at once.
 
 ### useDragToSnapPoints
 
@@ -6176,6 +6308,7 @@ Table displays structured data in rows and columns with consistent dimensionalit
 Do:
 - Use density and divider variants to match the information density and scanning needs of your data.
 - Compose rich cell content with Astryx components like Text, StatusDot, and Avatar via renderCell. Pair a StatusDot with Text, and keep a solid Badge for the rare cell that needs attention.
+- A sortable column header can hold its own control, such as a button or link. The control sits beside the Sort control, not inside it, so assistive technology can operate it, and a press on it does not sort when it is a button, link, form field or similar control the shared click rule recognizes.
 - In children mode, put every row inside TableHeader, TableBody, or TableFooter. <table> cannot contain a <tr> directly: the HTML parser inserts an implied <tbody> for server-rendered markup and React does not on the client, so unwrapped rows mismatch on hydration.
 - Omit width for equal flexible columns with a compact 60px readability floor. Give one column its own floor with proportional(1, {minWidth}), weight columns with proportional(n), and fix widths with pixel(); the Table scroll region activates when the combined floors no longer fit.
 - Use the data-driven API from React Server Components: proportional(), pixel(), and column definitions without function props are server-safe. Columns using renderCell (or any function prop) need the table wrapped in a "use client" component, since functions cannot cross the server-client boundary.
@@ -6186,7 +6319,6 @@ Do:
 - For a page read mostly on phones, show the data as a List below a breakpoint instead of a wide table. Render both the List and the Table, and switch them with a StyleX `display` rule, for example `display: {default: 'none', '@media (not (min-width: 768px))': 'block'}` on the List\u2019s wrapper and the reverse on the Table\u2019s, below the theme\u2019s `md` breakpoint (768px by default, or your theme\u2019s own `md`). CSS picks the layout in the first paint and without script; `useMediaQuery` picks it only after the page\u2019s script runs.
 
 Don't:
-- Do not put a control (a button, link, or input) in the header of a sortable column. The Sort control wraps the whole header, so the control nests inside it and assistive technology cannot operate it. Keep header controls on columns that are not sortable.
 - Use a table for data without consistent columns. Use a list or card layout for heterogeneous content.
 - Put a solid Badge (success, warning, error, info) in every cell of a column. The repeated fills compete with the data; pair a StatusDot with Text instead.
 - Enable every plugin at once. Add only the features your use case requires to keep the interface focused.
@@ -6971,11 +7103,11 @@ Returns:
 
 Import: `import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';`
 
-Renders content in the accessibility tree while hiding it visually. Use for accessible names on icon-only controls, aria-live announcement regions, and supplementary screen-reader context. Deliberately has no styling props; the whole point is to stay invisible. `xstyle` is still accepted and ignored, only so code written against 0.7.2 keeps compiling; a planned minor removes it.
+Renders content in the accessibility tree while hiding it visually. Use for accessible names on icon-only controls and supplementary screen-reader context. To announce a change, call `useAnnounce`. Deliberately has no styling props; the whole point is to stay invisible. `xstyle` is still accepted and ignored, only so code written against 0.7.2 keeps compiling; a planned minor removes it.
 
 Do:
 - Use to give icon-only buttons and controls an accessible name that screen readers announce.
-- Render as a block element (as="div") with aria-live to announce dynamic updates like drag-and-drop or result counts.
+- Announce dynamic updates like drag-and-drop or result counts with `useAnnounce`; VisuallyHidden adds no role or live region of its own.
 
 Don't:
 - Use it to hide content from everyone; it stays in the accessibility tree; use conditional rendering or `hidden` to remove content entirely.
@@ -6983,4 +7115,4 @@ Don't:
 
 Props:
 - `children`: ReactNode — Content exposed to assistive technology while hidden from sight.
-- `as`: ElementType = 'span' — HTML tag to render as. Use a block element for live regions.
+- `as`: ElementType = 'span' — HTML tag to render as.

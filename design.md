@@ -1,6 +1,6 @@
 # Astryx Design System — Design Overview
 
-> Auto-generated from [facebook/astryx](https://github.com/facebook/astryx) — commit [`5c8984b`](https://github.com/facebook/astryx/commit/5c8984bec57e12c1642b966936a628a5140a99bc) (2026-12-05). Do not edit by hand; run `python3 scripts/generate.py` to regenerate.
+> Auto-generated from [facebook/astryx](https://github.com/facebook/astryx) — commit [`25e12a8`](https://github.com/facebook/astryx/commit/25e12a83067700c05d5c9d6378a512198a21141d) (2026-12-06). Do not edit by hand; run `python3 scripts/generate.py` to regenerate.
 
 ## What Astryx is
 

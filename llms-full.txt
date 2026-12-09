@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `63b4f0f` (2026-12-07) of https://github.com/facebook/astryx.
+Generated from commit `e407c33` (2026-12-08) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -2270,7 +2270,7 @@ Props:
 
 Import: `import {DateRangeInput} from '@astryxdesign/core/DateRangeInput';`
 
-DateRangeInput lets users select a start and end date from a dual-month calendar popover. Use it for filtering data by time period, report generation, analytics dashboards, and booking flows.
+DateRangeInput lets users select a start and end date from a dual-month calendar popover, or from a bottom sheet of scrolling months on a phone or a tablet. Use it for filtering data by time period, report generation, analytics dashboards, and booking flows.
 
 Do:
 - Base props such as ref, id, data-*, aria-*, and DOM event handlers go to the range trigger, the element that is focused and announced. A DOM handler runs after DateRangeInput's own handler for the same event and still receives events it handled (including ones it called preventDefault on), so it cannot cancel built-in behavior.
@@ -2278,6 +2278,7 @@ Do:
 - Use min/max to constrain selectable dates to valid ranges.
 - Keep hasClear enabled (default) so users can reset the filter.
 - Provide clear labels and descriptions so users understand what the range controls.
+- Keep the adaptive default so touch users pick in the bottom sheet. Set presentation="popover" only where the popover must show on every device.
 
 Don't:
 - Use DateRangeInput when only a single date is needed; use DateInput instead.
@@ -2301,14 +2302,15 @@ Props:
 - `dateConstraints`: Array<(date: Date) => boolean> — Custom constraint functions to disable specific dates.
 - `maxRangeSpan`: number — Maximum days a selected range may span, counting both endpoints (`7` = a 7-day window, start + 6). Once a start is picked, days beyond this distance are disabled so the range cannot stretch past the cap. Rolling window relative to the start; for fixed calendar bounds use `min`/`max`. Constrains selection only; it never rewrites a `value` already wider than the cap (flag that with `status`).
 - `minRangeSpan`: number — Minimum days a selected range must span, counting both endpoints (`2` forbids a single-day range). Once a start is picked, days closer than this are disabled. Clicking the start again commits a one-day range when allowed, or cancels the in-progress selection when the minimum is longer. Defaults to 1 (same-day start and end allowed).
-- `presets`: Array<DateRangePreset> — Preset ranges shown as quick-select options beside the calendar, or above it when the two do not fit side by side. A preset is disabled when either endpoint violates min, max, or dateConstraints, or when its span violates minRangeSpan or maxRangeSpan.
+- `presets`: Array<DateRangePreset> — Preset ranges shown as quick-select options beside the calendar, or above it when the two do not fit side by side. In the bottom sheet they show as one scrolling row of chips under the title; a chip fills the range, and Apply reports it. A preset is disabled when either endpoint violates min, max, or dateConstraints, or when its span violates minRangeSpan or maxRangeSpan.
 - `hasClear`: boolean = true — Shows a clear button when a range is selected.
 - `placeholder`: string = 'Select date range' — Placeholder text when no range is selected.
 - `size`: 'sm' | 'md' | 'lg' = 'md' — Size of the trigger.
 - `status`: {type: 'warning' | 'error' | 'success', message?: string} — Status indicator for error, warning, or success states.
 - `statusVariant`: 'attached' | 'detached' | 'tooltip' = 'attached' — How the status message is placed relative to the input. attached overlaps directly below the input (bordered treatment); detached floats below as a separate element with spacing; tooltip hides the message box and surfaces it in a tooltip on the status icon.
 - `labelTooltip`: string — Tooltip text via info icon at label end.
-- `numberOfMonths`: 1 | 2 = 2 — Number of months in the calendar.
+- `numberOfMonths`: 1 | 2 = 2 — Number of months in the popover calendar. The bottom sheet lays out its own months.
+- `presentation`: 'popover' | 'bottom-sheet' | 'adaptive-bottom-sheet' = 'adaptive-bottom-sheet' — The surface that collects the range. 'adaptive-bottom-sheet' opens a bottom sheet under a coarse primary pointer (a phone or a tablet, at any width) and the popover otherwise. 'popover' keeps the popover on every device; 'bottom-sheet' shows the sheet on every device. In the sheet, months scroll vertically under one weekday row on a compact screen and sit two side by side otherwise. The first tap marks a start and the second ends the range; Apply reports the range through onChange and closes the sheet, and closing the sheet without Apply keeps the value.
 - `weekStartsOn`: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 'sun' | 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' = 0 — First day of week in the calendar. A number (0 = Sunday to 6 = Saturday) or a three-letter day name.
 - `calendar`: 'gregory' | 'iso8601' | 'buddhist' | 'roc' | 'japanese' | 'persian' | 'indian' | 'hebrew' | 'chinese' | 'dangi' | 'coptic' | 'ethiopic' | 'ethioaa' | 'islamic-civil' | 'islamic-tbla' | 'islamic-umalqura' = the InternationalizationProvider's calendar, else 'gregory' — The calendar the trigger text and the popover calendar show, such as persian, hebrew, or buddhist. value, onChange, min, max, and presets stay Gregorian ISO dates. The field has no typed entry. Calendars other than gregory, iso8601, buddhist, roc, and japanese need Temporal, native or a polyfill the application loads; without it the field shows Gregorian dates and warns in development. Month starts in the Chinese and Dangi calendars come from the runtime's Temporal; when you render on the server, load the same Temporal implementation on the server and in the browser.
 - `width`: SizeValue — Width of the field (number = pixels, string used as-is, e.g. "100%"). Sizes the whole field (label, control, and status) so they stay aligned.

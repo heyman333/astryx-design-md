@@ -1,6 +1,6 @@
 # Astryx Design System — Design Overview
 
-> Auto-generated from [facebook/astryx](https://github.com/facebook/astryx) — commit [`0394259`](https://github.com/facebook/astryx/commit/0394259004138a98f75424f0280be28e3a7421d1) (2026-12-11). Do not edit by hand; run `python3 scripts/generate.py` to regenerate.
+> Auto-generated from [facebook/astryx](https://github.com/facebook/astryx) — commit [`10d5ef0`](https://github.com/facebook/astryx/commit/10d5ef035959fcecceab0eb4bddb9a3b0e043a95) (2026-12-12). Do not edit by hand; run `python3 scripts/generate.py` to regenerate.
 
 ## What Astryx is
 
@@ -30,13 +30,13 @@ A pnpm monorepo (Node 22+, pnpm 11):
 
 | Package | Version | Description |
 | --- | --- | --- |
-| [`@astryxdesign/build`](https://github.com/facebook/astryx/blob/main/packages/build/README.md) | 0.7.23 | Build plugins for Astryx source builds — babel, PostCSS, and Vite integrations |
+| [`@astryxdesign/build`](https://github.com/facebook/astryx/blob/main/packages/build/README.md) | 0.7.24 | Build plugins for Astryx source builds — babel, PostCSS, and Vite integrations |
 | [`@astryxdesign/charts`](https://github.com/facebook/astryx/blob/main/packages/charts/README.md) | 0.1.9 (canary) | Astryx charts — a config-model data visualization library (d3-based). Published to npm only under the @canary dist-tag for early testing; never released as a stable (latest) version. |
-| [`@astryxdesign/cli`](https://github.com/facebook/astryx/blob/main/packages/cli/README.md) | 0.7.23 | The Astryx CLI: scaffold projects, browse templates, generate themes, and get agent-ready docs from the command line. |
-| [`@astryxdesign/core`](https://github.com/facebook/astryx/blob/main/packages/core/README.md) | 0.7.23 | The Astryx component library: accessible, themeable React components with built-in spacing, dark mode, and StyleX styling. |
+| [`@astryxdesign/cli`](https://github.com/facebook/astryx/blob/main/packages/cli/README.md) | 0.7.24 | The Astryx CLI: scaffold projects, browse templates, generate themes, and get agent-ready docs from the command line. |
+| [`@astryxdesign/core`](https://github.com/facebook/astryx/blob/main/packages/core/README.md) | 0.7.24 | The Astryx component library: accessible, themeable React components with built-in spacing, dark mode, and StyleX styling. |
 | [`@astryxdesign/lab`](https://github.com/facebook/astryx/blob/main/packages/lab/README.md) | 0.1.9 (canary) | Experimental Astryx components — published to npm only under the @canary dist-tag for early testing; never released as a stable (latest) version. |
 | [`@astryxdesign/native`](https://github.com/facebook/astryx/blob/main/packages/native/README.md) | 0.1.0 (canary) | Experimental native platforms for Astryx (iOS, Android, macOS, Windows) — published to npm only under the @canary dist-tag; never released as a stable (latest) version. |
-| [`@astryxdesign/richtext`](https://github.com/facebook/astryx/blob/main/packages/richtext/README.md) | 0.7.23 | Astryx rich text — a Lexical-based rich text editor and viewer, styled with Astryx design tokens. |
+| [`@astryxdesign/richtext`](https://github.com/facebook/astryx/blob/main/packages/richtext/README.md) | 0.7.24 | Astryx rich text — a Lexical-based rich text editor and viewer, styled with Astryx design tokens. |
 | [`@astryxdesign/template-icons`](https://github.com/facebook/astryx/blob/main/packages/template-icons/README.md) | 0.0.0 | Icon placeholders for Astryx templates: one export per icon meaning, drawn with Heroicons, or Lucide in the lucide look. |
 | [`@astryxdesign/vega`](https://github.com/facebook/astryx/blob/main/packages/vega/README.md) | 0.1.3 (canary) | Astryx Vega wrapper — chart and data visualization components. Published to npm only under the @canary dist-tag for early testing; never released as a stable (latest) version. |
 
@@ -288,7 +288,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 - [**Outline**](https://github.com/facebook/astryx/blob/main/packages/core/src/Outline/Outline.doc.mjs) — A table-of-contents sidebar for documentation pages, help centers, wikis, and long settings pages. Use it for navigation within a single page, not for app routes. Features a sliding indicator track that animates to the active heading. Each link is in the normal Tab order, and Enter/Space activate.
 - [**Pagination**](https://github.com/facebook/astryx/blob/main/packages/core/src/Pagination/Pagination.doc.mjs) — Pagination lets users step through pages of content. Place it below a table, list, or card grid so users can move forward and backward through results. Pick a variant to match the context: numbered pages for data tables, a count for large lists, compact for tight spaces, or dots for carousels.
 - [**SideNav**](https://github.com/facebook/astryx/blob/main/packages/core/src/SideNav/SideNav.doc.mjs) — A sidebar navigation component for organizing application pages with sections, nested items, and icons. Use SideNav as the primary navigation when an app has 5 or more destinations or requires hierarchical grouping.
-- [**Step**](https://github.com/facebook/astryx/blob/main/packages/core/src/Stepper/Step.doc.mjs)
+- [**Step**](https://github.com/facebook/astryx/blob/main/packages/core/src/Stepper/Step.doc.mjs) — Use one Step per stage inside a Stepper. Each step reads its progress from its `step` index against the Stepper's `activeStep`; give the Stepper `onStepClick` to make steps buttons that ask to go to their stage (a compact horizontal Stepper renders no step buttons).
 - [**Stepper**](https://github.com/facebook/astryx/blob/main/packages/core/src/Stepper/Stepper.doc.mjs) — Steppers display progress through a sequence of logical and numbered steps. Use them for multi-step workflows like forms, onboarding flows, or checkout processes where users need to see their position and the steps ahead. Rendered as an ordered list (not a navigation landmark).
 - [**TabList**](https://github.com/facebook/astryx/blob/main/packages/core/src/TabList/TabList.doc.mjs) — Each label must have at least 4.5:1 contrast with the tab surface behind it. For Hover and Pointer down, measure the final background after the overlay layer is applied.
 - [**TopNav**](https://github.com/facebook/astryx/blob/main/packages/core/src/TopNav/TopNav.doc.mjs) — TopNav is a horizontal navigation bar for product-level navigation in application headers. Use TopNav for 5 or fewer always-visible navigation items, or minimal navigation paired with search and controls. For complex navigation hierarchies, use a sidebar; to filter content, use tabs or filter buttons instead.

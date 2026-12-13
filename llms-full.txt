@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `10d5ef0` (2026-12-12) of https://github.com/facebook/astryx.
+Generated from commit `1809c3b` (2026-12-13) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -2607,9 +2607,9 @@ Props:
 The clear button the built-in inputs use, for a custom input that needs the same themed clear action. It shows the localized "Clear" tooltip and takes its accessible name from label.
 
 Props:
-- `label`: string (required) — Accessible name, such as "Clear search". The tooltip always reads "Clear".
-- `onClick`: (e: React.MouseEvent<HTMLButtonElement>) => void (required) — Called when the button is pressed.
-- `xstyle`: StyleXStyles — StyleX styles for the button.
+- `label`: string (required) — Accessible name, such as "Clear search". The tooltip shows the localized generic "Clear". Put that word in the label, with the same capitalization, so the tooltip does not also describe the button.
+- `onClick`: (e: React.MouseEvent<HTMLButtonElement>) => void (required) — Called with the click event when a pointer press, Enter, or Space activates the button.
+- `xstyle`: StyleXStyles — StyleX styles for the button. Must be a stylex.create() value, not an inline style object.
 - `iconClassName`: string — Extra class names on the clear glyph.
 
 ### Field

@@ -1,10 +1,10 @@
 # Astryx — Full Component Reference
 
-> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 292 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
+> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 293 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `1809c3b` (2026-12-13) of https://github.com/facebook/astryx.
+Generated from commit `4096746` (2026-12-14) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -3127,6 +3127,52 @@ Props:
 - `controlClassName`: string — Class name for the visual control box.
 - `controlStyle`: CSSProperties — Inline styles for the visual control box.
 
+### ListInput
+
+Import: `import {ListInput} from '@astryxdesign/core/ListInput';`
+
+ListInput edits a compact, ordered collection of records with consistent fields, built-in add and remove actions, and optional reordering. Standard Astryx controls rendered in its columns inherit the medium control size so inputs align with the Add, remove, reorder, and validation affordances; an explicit field size still takes precedence. Pointer activation measures Add before pointer-down blur or validation can change layout, then keeps it at that viewport position by adjusting available vertical scroll containers from nearest to outermost. The correction is interaction-scoped and rechecked for one animation frame without persistent scroll or resize observation. With an animatedLayout handle, an added record enters, a removed record collapses in place, and the records after it glide, on the same shared layout motion as List; without one the list changes at once. Motion never delays onChange, focus handoff, or the announcement. An add or a removal is announced once the value you pass back applies it: the added key is in value, or the removed key is gone. It then moves focus, unless the user has moved focus to another element in the document that holds the list since; inside a shadow root, a move between its own controls is not seen. Your value may order or replace the other records. Each change waits on its own record, so changes that you apply later, in any order, are each announced. A change you refuse is not announced and moves no focus. Use it for lists with fewer than seven records and up to three simple fields per record, such as guests, travelers, or tag options. Use a Table for larger collections and a card or step-based form when records need many, complex, or inconsistent fields.
+
+Do:
+- Use stable record keys and consistent columns so focus, validation, and reorder announcements remain attached to the correct record.
+- Keep validation timing application-owned. Track touched fields by stable item and column keys when errors should appear after blur, while allowing submit or server errors to display immediately.
+- Place validation at the narrowest useful level: field status for one value, item status for a record-wide problem, and list status for collection-wide requirements.
+- Forward both status and statusVariant from every column renderer to the rendered Astryx input so field messages use the control's native accessible tooltip pattern.
+- Let records reorder through the handle: a drag reports one move on release, each key move in reorder mode reports one at once, and focus stays on the handle.
+- Keep collection motion informational and non-blocking. Pass an animatedLayout handle to animate adds and removals on the shared layout motion. Motion never delays onChange, focus, or announcements.
+- Keep repeated pointer adding spatially stable by measuring Add before pointer-down blur or validation changes layout, then preserving that viewport position from the nearest vertical scroll container outward. Slight field clipping should not move Add away from the pointer; a meaningfully hidden focused field still takes priority. Keyboard activation follows the normal focus flow.
+
+Don't:
+- Use for seven or more records or more than three simple fields per record; use a Table or a dedicated editing flow instead.
+- Prevent removal solely to enforce a minimum count; allow the action and explain the resulting requirement with list-level validation.
+
+Props:
+- `label`: string (required) — Visible label that names the collection. It also provides the accessible name for the complete input.
+- `value`: T[] (required) — Current ordered records. ListInput is controlled and never mutates this array or its records.
+- `onChange`: (next: T[], change: ListInputChange<T>) => void (required) — Called with the next array after an add, update, or remove action. The change argument identifies the action and affected record. Moves go to the reorderable object instead.
+- `getItemKey`: (item: T) => React.Key (required) — Returns a stable, unique key for each record. Stable identity preserves focus and announcements when records move.
+- `createItem`: () => T (required) — Creates the initial record inserted by the built-in add action. Return a new record with its stable key already assigned.
+- `columns`: ListInputColumn<T>[] (required) — Consistent simple fields shown for every record. Use each column width with proportional() or pixel() from @astryxdesign/core/Table to tune the width spread. ListInput owns the visible primary-tone column labels while renderer labels remain semantically available to assistive technology. At 640px or narrower, fields stack, every record shows its field labels, record groups use 32px vertical separation, and row actions align beside the first field. Renderers receive isLabelHidden, complete scoped validation status (type 'error' | 'warning' | 'success', with an optional message), statusVariant, and updateItem.
+- `itemName`: string — Singular noun used in built-in action labels and live announcements, such as "guest" in "Add guest". Without it, ListInput uses the translated catalog noun, "item" in English.
+- `description`: string — Supporting text displayed between the collection label and its records.
+- `status`: {type: 'error' | 'warning' | 'success', message?: string} — List-level validation status displayed for the complete collection. An error marks the collection invalid and associates its message with the input.
+- `getItemStatus`: (item: T, index: number) => {type: 'error' | 'warning' | 'success', message?: string} | undefined — Returns validation status for a complete record, such as an invalid combination of otherwise valid fields.
+- `getFieldStatus`: (item: T, columnKey: string, index: number) => {type: 'error' | 'warning' | 'success', message?: string} | undefined — Returns validation status for one field. The renderer receives the complete status plus statusVariant="tooltip" and should forward both to its Astryx input so the native status affordance owns styling, description, keyboard access, and tooltip behavior without changing row height.
+- `reorderable`: Reorderable — Makes the records reorderable: pass the object createReorderable makes, keyed by getItemKey. Each record ends with core List's reorder handle, after Remove, as UIKit's reorder control ends an editing row, or starts with it, before its first field, when the object's handle.placement is 'start'. The handle appears while the record is hovered or holds keyboard focus and stays visible on touch screens, unless the object's handle.revealBehavior is 'always', which always shows it. At the start, a handle that shows only on hover or focus hangs before the record, taking that room from the container's padding. On a touch screen, hold the handle for a moment, then drag: the record stays in its place, dimmed, while a copy of it follows the finger and an accent line marks where it would land; the other records stay still, the list autoscrolls near its edges, and on release the records rearrange. A flick on the handle scrolls and a pinch zooms the page. A mouse drags at once the same way, and on release the records glide to their places as under a finger. Activating the handle (a tap, a click, Space or Enter) turns on reorder mode for its record: the line marks the record's place, each Arrow Up or Arrow Down moves it a place, a hint shows the moves and Done as buttons, and Escape or Done ends the mode, keeping the moves. The object's isReorderable(key) says which records move: one it rejects has no handle. Each move goes to the object's onReorder({key, to}), to being the record's index in value after the move. In a disabled or loading list the handles stay focusable but move nothing. Without it, the records keep their order.
+- `animatedLayout`: AnimatedLayout — The handle from useAnimatedLayout({containerRef}). With it, an add or a removal animates on the same shared layout motion as List: an added record enters, a removed record collapses in place, and the records and the content after them, up to that container, glide to their new places. Without a handle the list changes at once.
+- `isDisabled`: boolean = false — Disables the collection and all built-in actions. The disabled state is also passed to each column renderer.
+- `isLoading`: boolean = false — Marks the collection busy and prevents changes while work is pending. The loading state is also passed to each column renderer.
+- `maxItems`: number — Maximum number of records that can be added. Once the value reaches this limit, the built-in add action is unavailable.
+- `isLabelHidden`: boolean = false — Visually hides the collection label while keeping it available to assistive technology.
+- `isOptional`: boolean = false — Displays an optional indicator beside the collection label. Mutually exclusive with isRequired.
+- `isRequired`: boolean = false — Displays a required indicator beside the collection label and exposes the requirement to assistive technology. Mutually exclusive with isOptional.
+- `containerXstyle`: StyleXStyles — StyleX styles for the field container (label, list, and status together). No effect inside InputGroup (style the InputGroup instead) or in a `horizontal-labels` FormLayout. Root `xstyle`, `className`, and `style` are not accepted.
+- `containerClassName`: string — Class name for the field container. Same targeting as `containerXstyle`.
+- `containerStyle`: CSSProperties — Inline styles for the field container. Same targeting as `containerXstyle`.
+- `controlXstyle`: StyleXStyles — StyleX styles for the role="group" element, which holds the records and the Add action. That element also takes `ref`, `id`, `aria-*`, `data-*`, and event handlers.
+- `controlClassName`: string — Class name for the role="group" element. Same targeting as `controlXstyle`.
+- `controlStyle`: CSSProperties — Inline styles for the role="group" element. Same targeting as `controlXstyle`.
+
 ### Message box
 
 Import: `import {Message box} from '@astryxdesign/core/FieldStatus';`
@@ -3212,7 +3258,7 @@ Props:
 
 Import: `import {PowerSearch} from '@astryxdesign/core/PowerSearch';`
 
-PowerSearch is a structured filter bar where each token represents a field, operator, and value. Use it for complex multi-dimensional filtering when users need to combine multiple search criteria. For simple single-field search, use a text input instead. Host `data-*` attributes, `data-testid` included, reach the primary control: the combobox input in the popover presentation and the trigger button in the sheet presentation. The `components.Token` and `components.Editor` defaults, `PowerSearchToken` and `PowerSearchFilterEditor`, pass them to the token and the editor root.
+PowerSearch is a structured filter bar where each token represents a field, operator, and value. Use it for complex multi-dimensional filtering when users need to combine multiple search criteria. For simple single-field search, use a text input instead. Host `data-*` attributes, `data-testid` included, reach the primary control: the combobox input in the popover presentation and the trigger button in the sheet presentation. The exported `PowerSearchToken` and `PowerSearchFilterEditor`, which a `components.Token` or `components.Editor` override can render, pass them to the token and the editor root.
 
 Do:
 - Define clear, descriptive field names and aliases so users can quickly find the filter they need.
@@ -3247,7 +3293,7 @@ Props:
 - `endContent`: ReactNode — Content to display at the end of the input row. Useful for action buttons or other controls.
 - `resultCount`: number | string — Number of results matching the current filters. When a number, formatted as "N results". When a string, displayed as-is. Changes are announced to screen readers via a polite live region.
 - `size`: 'sm' | 'md' | 'lg' = 'md' — Size of the search input and tokens. Without it, takes the surrounding size (from a SizeProvider, ButtonGroup, Toolbar, or InputGroup), else md.
-- `components`: PowerSearchComponents — Per-type overrides for the filter token and the filter editor. Keys are operator value types, such as 'string', 'enum' or 'date_absolute'. An entry's Token replaces the token for filters of that type, and its Editor replaces the editor content. PowerSearchToken and PowerSearchFilterEditor are the defaults.
+- `components`: PowerSearchComponents — Per-type overrides for the filter token and the filter editor. Keys are operator value types, such as 'string', 'enum' or 'date_absolute'. An entry's Token replaces the token for filters of that type, and its Editor replaces the editor content. An override can render the exported PowerSearchToken and PowerSearchFilterEditor; with no override, PowerSearch renders its own token.
 - `tokenOverflowBehavior`: 'none' | 'unfocusedInline' | 'unfocusedLayer' = 'none' — Controls how tokens overflow when the container is too narrow. Forwarded to Tokenizer.
 - `onFocus`: (e: React.FocusEvent) => void — Fires when focus enters the search input.
 - `onBlur`: (e: React.FocusEvent) => void — Fires when focus leaves the search input.
@@ -3256,17 +3302,17 @@ Props:
 
 #### PowerSearchToken
 
-The built-in filter token. Render it from a custom `components.Token` override to keep the default pill and change only part of it.
+The exported filter token: a pill that shows the filter's field and operator, then its value in bold (in a locale whose token message is not the label, a space, then the value, the full text as one label). Render it from a custom `components.Token` override to start from a working token. Its action and remove buttons are named by all the text it shows. PowerSearch's own token, used for a filter type with no override, is a separate implementation: it writes some values differently (a number with no grouping or units, "..." for a cut value, "{n} items" for a long list of people), keeps focus where it is during a press, shows a single person's photo, follows PowerSearch's `size`, and says that it opens the editor.
 
 Props:
 - `config`: PowerSearchConfig (required) — The search configuration.
 - `filter`: PowerSearchFilter (required) — The filter the token shows.
 - `field`: PowerSearchField (required) — The filter field.
 - `operator`: PowerSearchOperator (required) — The filter operator.
-- `maxLength`: number (required) — Maximum value length before it truncates.
-- `onClick`: () => void — Called when the token is clicked.
-- `onRemove`: () => void — Called when the token is removed.
-- `isDisabled`: boolean — Whether the token is disabled.
+- `maxLength`: number (required) — The token's text budget (PowerSearch's maxTokenLength). The value gets what is left after the field and operator labels, and at least 10 characters: a longer text, choice, absolute date, date range or one-item list ends in "…"; a list whose text is longer, or a choice list under an operator that is not a choice list with two or more items, reads as its count.
+- `onClick`: () => void — Called when the token is activated. PowerSearch passes its edit handler, which opens the editor, or applies a filter whose operator takes no value; it passes it only for a filter a person can edit. Without it the token has no action.
+- `onRemove`: () => void — Removes the filter. PowerSearch passes it when it passes onClick; without it the token has no remove button.
+- `isDisabled`: boolean — Whether the token is disabled: its action and remove buttons stay focusable and do nothing. PowerSearch passes no onClick or onRemove while it is disabled.
 - `timezoneID`: string — The zone the field reads date values in; see PowerSearch timezoneID.
 
 #### PowerSearchFilterEditor

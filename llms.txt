@@ -2,7 +2,7 @@
 
 > Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 293 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
 
-Generated from commit `4096746` (2026-12-14) of https://github.com/facebook/astryx.
+Generated from commit `2c8e78a` (2026-12-15) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -32,6 +32,8 @@ Key facts:
 - [@astryxdesign/core](https://github.com/facebook/astryx/blob/main/packages/core/README.md): The Astryx component library: accessible, themeable React components with built-in spacing, dark mode, and StyleX styling.
 - [@astryxdesign/lab](https://github.com/facebook/astryx/blob/main/packages/lab/README.md): Experimental Astryx components — published to npm only under the @canary dist-tag for early testing; never released as a stable (latest) version.
 - [@astryxdesign/native](https://github.com/facebook/astryx/blob/main/packages/native/README.md): Experimental native platforms for Astryx (iOS, Android, macOS, Windows) — published to npm only under the @canary dist-tag; never released as a stable (latest) version.
+- [@astryxdesign/react-native](https://github.com/facebook/astryx/blob/main/packages/react-native/README.md): Astryx for React Native: components, the native platform layer with opt-in capabilities, and its configuration plugin.
+- [@astryxdesign/react-native-expo](https://github.com/facebook/astryx/blob/main/packages/react-native-expo/README.md): Expo support for @astryxdesign/react-native: the Expo config plugin, which links the listed capabilities, writes their host declarations and the library's app-lifecycle calls into Expo's project at prebuild. No native code of its own. List it in app.json "plugins".
 - [@astryxdesign/richtext](https://github.com/facebook/astryx/blob/main/packages/richtext/README.md): Astryx rich text — a Lexical-based rich text editor and viewer, styled with Astryx design tokens.
 - [@astryxdesign/template-icons](https://github.com/facebook/astryx/blob/main/packages/template-icons/README.md): Icon placeholders for Astryx templates: one export per icon meaning, drawn with Heroicons, or Lucide in the lucide look.
 - [@astryxdesign/vega](https://github.com/facebook/astryx/blob/main/packages/vega/README.md): Astryx Vega wrapper — chart and data visualization components. Published to npm only under the @canary dist-tag for early testing; never released as a stable (latest) version.

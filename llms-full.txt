@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `2c8e78a` (2026-12-15) of https://github.com/facebook/astryx.
+Generated from commit `9f8959a` (2026-12-16) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -1504,7 +1504,7 @@ Props:
 - `inlinePlugins`: MarkdownInlinePlugin[] — Transforms regex matches in parsed text nodes into custom inline React elements. Use for prefixed identifiers, mentions, and other shorthand patterns. Inline code, fenced code blocks, and math are unaffected.
 - `autolink`: 'gfm' — Opt-in autolinking of bare URLs and emails. 'gfm' applies GitHub-Flavored Markdown autolink-literal rules: bare https?://..., www...., <scheme:url>, <email>, and user@host all become links. Trailing sentence punctuation and unbalanced trailing close-parens are excluded; matches inside code spans, code blocks, existing links, and image alt text are skipped. Default behavior (option unset) is unchanged.
 - `codeLanguages`: ReadonlyArray<CodeLanguage> — CodeBlock language values a fence may name, each imported on its own (e.g. graphql from @astryxdesign/core/CodeBlock/languages/graphql) or made with createCodeLanguage. A fence whose language word is one of a listed value's identifiers renders with it, ahead of a built-in; a diff-<identifier> fence takes the diff layer over it; a later entry wins. Pass the same list to RichTextEditor or RichTextView so read and edit match.
-- `components`: MarkdownComponents — Custom React component overrides for rendered Markdown elements (code, inlineCode, math, link, heading, paragraph, image, blockquote, hr, citation). Providing math enables `$…$` inline and `$$…$$` display parsing and receives `{value, display}`; omit it when dollar text should stay literal.
+- `components`: Partial<MarkdownComponents> — Custom React component overrides for rendered Markdown elements (code, inlineCode, math, link, heading, paragraph, image, blockquote, hr, citation). Providing math enables `$…$` inline and `$$…$$` display parsing and receives `{value, display}`; omit it when dollar text should stay literal.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value, not an inline style object like style={{}}.
 - `className`: string — CSS class name for the root element. Prefer xstyle for styling; className is provided for integration with non-StyleX systems.
 - `style`: CSSProperties — Inline styles for the root element. Prefer xstyle for styling; inline styles bypass StyleX optimization.
@@ -2324,7 +2324,7 @@ Props:
 - `onFocus`: (e: FocusEvent<HTMLInputElement>) => void — Callback fired when the checkbox receives focus.
 - `onBlur`: (e: FocusEvent<HTMLInputElement>) => void — Callback fired when the checkbox loses focus.
 - `labelIcon`: ReactNode | IconType — Built-in meaning or custom content displayed before the label text. See `astryx docs icons` for the built-in meanings.
-- `status`: { type: 'error' | 'warning' | 'success', message: string } — Status indicator. Displays a colored message box below the checkbox and sets aria-invalid for errors.
+- `status`: { type: 'error' | 'warning' | 'success', message?: string } — Status indicator. Displays a colored message box below the checkbox and sets aria-invalid for errors.
 - `width`: SizeValue — Width of the field (number = pixels, string used as-is, e.g. "100%"). Sizes the whole field (label, control, and status) so they stay aligned.
 
 ### DateInput
@@ -4364,6 +4364,7 @@ Parameters:
 - `isEnabled`: boolean = true — Whether hover and focus triggers are enabled.
 - `isOpen`: boolean — Controlled open state. true force-shows; false force-hides, and focus that would show it calls onShow; undefined lets hover/focus manage visibility.
 - `isDefaultOpen`: boolean = false — Whether the tooltip should be shown on mount.
+- `maxWidth`: SizeValue = 300 — Maximum width of the tooltip, padding included, before its content wraps. A number is pixels; a string is a plain positive length, an unsigned number with no exponent, then a unit, such as `24rem`. Any other value keeps the default 300 px cap: a number that is not positive and finite, or a string such as a percentage, a keyword, a function (`calc()`, `var()`), a zero or negative length, a number without a unit, or a unit the browser rejects.
 - `onShow`: () => void — Callback fired when the tooltip becomes visible. Under isOpen={false}, it reports focus that would show the tooltip.
 - `onHide`: () => void — Callback fired when the tooltip is hidden.
 
@@ -4570,7 +4571,7 @@ Props:
 - `contentPadding`: 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10 = 0 — Padding for the main content area. Set based on the dominant content pattern: 4 (16px) for forms/settings/text, 0 for dashboards/maps/tables. Override individual sections with Section.
 - `topNav`: ReactNode — Top navigation slot, typically TopNav.
 - `sideNav`: ReactNode — Side navigation slot, typically SideNav.
-- `mobileNav`: ReactNode — Mobile navigation configuration. Accepts false (disable), a config object (tune auto behavior), or ReactNode (full custom drawer). The config object is {hasToggle?: boolean, isOpen?: boolean, onOpenChange?: (isOpen: boolean) => void, content?: ReactNode, breakpoint?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'none', defaultIsMobile?: boolean}; breakpoint defaults to 'md', resolves through the nearest Theme's widthBreakpoints, and switches to the wider layout at equality. 'none' is always non-mobile and ignores defaultIsMobile.
+- `mobileNav`: false | MobileNavConfig | ReactNode — Mobile navigation configuration. Accepts false (disable), a config object (tune auto behavior), or ReactNode (full custom drawer). The config object is {hasToggle?: boolean, isOpen?: boolean, onOpenChange?: (isOpen: boolean) => void, content?: ReactNode, breakpoint?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'none', defaultIsMobile?: boolean}; breakpoint defaults to 'md', resolves through the nearest Theme's widthBreakpoints, and switches to the wider layout at equality. 'none' is always non-mobile and ignores defaultIsMobile.
 - `banner`: ReactNode — Banner slot for system-wide announcements, placed above the topNav.
 - `height`: 'fill' | 'auto' = 'fill' — Height behavior: 'fill' makes the shell fill the viewport (100dvh) with independent scroll containers; 'auto' lets the shell grow with content and uses sticky positioning for nav.
 - `variant`: 'wash' | 'surface' | 'section' | 'elevated' = 'elevated' — Navigation background style controlling how nav areas contrast with content. 'wash' uses wash background, 'surface' uses surface background, 'section' adds dividers between nav and content, 'elevated' uses wash nav with elevated surface content and border radius.
@@ -6222,7 +6223,7 @@ Don't:
 - Assume scrolling alone means Popover is the wrong component; a bounded Popover may scroll while a focused anchored interaction remains appropriate.
 
 Props:
-- `children`: ReactNode — Trigger element. Must contain a <button> or [role="button"] element.
+- `children`: ReactNode | ((props: PopoverTriggerRenderProps) => ReactNode) — Trigger element. Must contain a <button> or [role="button"] element. Or a function that receives the trigger props and returns the trigger.
 - `anchorRef`: React.RefObject<HTMLElement> — External ref to use as the popover anchor in sibling mode.
 - `content`: ReactNode (required) — Content to display inside the popover.
 - `placement`: 'above' | 'below' | 'start' | 'end' = 'below' — Position placement relative to the trigger. Logical: start/end resolve against the popover's own inherited direction, so RTL contexts mirror automatically in pure CSS.
@@ -6354,6 +6355,7 @@ Props:
 - `onOpenChange`: (isOpen: boolean) => void — Callback fired when tooltip visibility changes. Called with true when shown and false when hidden.
 - `hasHoverIndication`: 'auto' | boolean = 'auto' — Shows a dashed underline on a text trigger (a string or number child). 'auto' and true underline it; false never does. An element trigger is not underlined.
 - `isDefaultOpen`: boolean — Whether the tooltip should be shown on mount. Still dismissible.
+- `maxWidth`: SizeValue = 300 — Maximum width of the tooltip, padding included, before its content wraps. A number is pixels; a string is a plain positive length, an unsigned number with no exponent, then a unit, such as `24rem`. Any other value keeps the default 300 px cap: a number that is not positive and finite, or a string such as a percentage, a keyword, a function (`calc()`, `var()`), a zero or negative length, a number without a unit, or a unit the browser rejects.
 - `isOpen`: boolean — Controlled open state for the tooltip. Held closed, focus that would open it calls onOpenChange(true) and shows nothing; held open, Escape calls onOpenChange(false) and it stays.
 
 ### Viewer overlay

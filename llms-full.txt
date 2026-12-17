@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `9f8959a` (2026-12-16) of https://github.com/facebook/astryx.
+Generated from commit `42beaf1` (2026-12-16) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -6884,6 +6884,7 @@ Import: `import {TableRow} from '@astryxdesign/core/Table';`
 Props:
 - `children`: ReactNode (required) — Row cell elements.
 - `isHeaderRow`: boolean = false — Marks the row as the header row. A header row skips the striped and hover styles of body rows.
+- `xstyle`: StyleXStyles[] — A list of StyleX styles for layout customization, applied after the Table's row styles. Each must be a stylex.create() value: not an inline style object like style={{}}.
 
 ### TableSelectionToolbar (subcomponent/hook)
 
@@ -6903,7 +6904,7 @@ Props:
 - `startContent`: ReactNode — Product-owned action controls aligned to the logical start. Child controls inherit the toolbar size.
 - `centerContent`: ReactNode — Centered content. Switches to the three-lane layout: centered while each side lane fits in half of the width it leaves, and the row wraps when the lanes do not fit.
 - `label`: string = Bulk actions — Accessible name for the action surface.
-- `renderSelectionLabel`: (selectedCount: number) => ReactNode = count => `${count} selected` — Overrides the visible count text for localisation or domain-specific copy.
+- `renderSelectionLabel`: (selectedCount: number) => ReactNode = "{count} selected", localized — Replaces the default count text with domain-specific copy. The default text comes from the localized catalog and formats the count for the locale.
 - `clearLabel`: string = Unselect All — Visible label for the command that clears the complete controlled selection.
 - `size`: 'sm' | 'md' | 'lg' = sm — Toolbar size. Cascades to product action controls and the clear action.
 - `variant`: SectionVariant = muted — Toolbar surface variant.

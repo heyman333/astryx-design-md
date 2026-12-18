@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `42beaf1` (2026-12-16) of https://github.com/facebook/astryx.
+Generated from commit `76ab395` (2026-12-17) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -76,7 +76,7 @@ Props:
 - `isLoading`: boolean = false — Shows a loading spinner and blocks re-activation while staying focusable (aria-busy + aria-disabled, not native disabled, so keyboard focus is never dropped mid-action). Announces "Loading" via a live region.
 - `isInterruptible`: boolean = false — Keep the button clickable while a clickAction is pending: the spinner and aria-busy still show, but the button is not disabled and the action is not deduped, so a re-click lands and interrupts the in-flight action with a fresh one.
 - `isDisabled`: boolean = false — Disables the button. Uses aria-disabled instead of native disabled so the button stays focusable.
-- `icon`: ReactNode — Icon element rendered before the label text. An Astryx Icon with no explicit size defaults to sm for sm/md buttons and md for lg buttons.
+- `icon`: ReactNode — Icon element rendered before the label text. An Astryx Icon with no explicit size defaults to sm for sm/md buttons and md for lg buttons. The icon takes no pointer events, so a press on it targets the Button, unless the icon sets `pointer-events: auto` on itself.
 - `isIconOnly`: boolean = false — When true, renders as a square icon-only button with label as aria-label. Requires icon. Tip: for a dedicated icon-only button component, use IconButton from '@astryxdesign/core/IconButton' instead.
 - `width`: SizeValue — Width of the button. Numbers are treated as pixels, strings are used as-is (e.g., '100%' for a full-width button). By default the button sizes to its content, never grows past its container, and truncates its label with an ellipsis when a row is too narrow, showing the full label in a tooltip on keyboard focus; icon-only buttons stay square.
 - `children`: ReactNode — Optional override for visible text. When provided, displayed instead of label, but label is still required (it provides the accessible name). For most cases, just use label alone: <Button label="Save" />.
@@ -163,7 +163,7 @@ Don't:
 
 Props:
 - `label`: string (required) — Accessible label. Used as aria-label (not rendered as visible text).
-- `icon`: ReactNode (required) — Icon element rendered inside the button: `<Icon icon="close" />` for a built-in meaning, or `<Icon icon={TrashIcon} />` for any SVG component from your icon library. An Astryx Icon with no explicit size defaults to sm for sm/md buttons and md for lg buttons.
+- `icon`: ReactNode (required) — Icon element rendered inside the button: `<Icon icon="close" />` for a built-in meaning, or `<Icon icon={TrashIcon} />` for any SVG component from your icon library. An Astryx Icon with no explicit size defaults to sm for sm/md buttons and md for lg buttons. The icon takes no pointer events, so a press on it targets the button, unless the icon sets `pointer-events: auto` on itself.
 - `variant`: 'primary' | 'secondary' | 'ghost' | 'destructive' = 'secondary' — Visual style variant.
 - `size`: 'sm' | 'md' | 'lg' = 'md' — Size variant.
 - `elevation`: 'none' | 'low' | 'med' | 'high' = 'none' — Resting shadow depth. The most common FAB shape is an icon-only button, so raise it with `low`/`med`/`high` for a floating action button. `none` is the default flat button.

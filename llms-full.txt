@@ -1,10 +1,10 @@
 # Astryx — Full Component Reference
 
-> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 293 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
+> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 294 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `76ab395` (2026-12-17) of https://github.com/facebook/astryx.
+Generated from commit `03e1782` (2026-12-18) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -1568,6 +1568,39 @@ Props:
 - `headingLevel`: 1 | 2 | 3 | 4 | 5 | 6 = 3 — Controls only the rendered HTML heading tag (h1-h6) so the title fits the document outline. This is a semantic change for accessibility and does not change the visual size of the title, which stays fixed regardless of level.
 - `isCompact`: boolean = false — Compact variant for constrained content areas: tighter spacing, smaller title and description text, and vertically stacked actions.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value, not an inline style object like style={{}}.
+
+### Frame
+
+Import: `import {Frame} from '@astryxdesign/core/CodeDiff';`
+
+Read-only, syntax-highlighted diff of one file for code review surfaces. Renders a file header (path, Added/Deleted/Renamed token, +/− line counts, an endContent slot, and an optional disclosure) over the file's hunks in unified or split (side-by-side) view. Every code and diff-marking colour in the hunk area (code tokens, row tints, line numbers, change glyphs and bars, hunk headers, and inline change marks) comes from the CodeBlock syntax-theme slots, so a syntax theme styles CodeDiff and a CodeBlock with isDiff alike. Borders use the border colour and annotation rows use page colours. Going from one syntax theme to another repaints the rows without a remount; adding or removing syntaxTheme remounts them and their annotation content. renderLineAnnotation adds a full-width row under any line (for review comments) and onLineNumberClick turns line numbers into buttons. Pass the file as one source: its two versions, {before, after} (null for the side of an added or deleted file), or one file's unified diff, the text git diff prints, {patch}; each with an optional path and oldPath. CodeDiff diffs again only when a source field changes. For a whole git diff, splitUnifiedDiff(text) returns one entry per file, a source as it stands, with its kind of change and +/− line counts. Display options cover how a change is marked (classic +/− glyphs, bars, or none), whether changed rows are tinted, and word- or character-level highlighting of what changed inside each removed/added line pair. Each changed line carries a visually hidden "Added"/"Removed" label, so the change reads without colour in every mode. Unwrapped, line numbers and change indicators stay pinned while the code scrolls; in split view each side is its own scroller, so the split stays fixed at half and half, the sides scroll sideways in lockstep, and a row is as tall as its taller side. While a split pane's code overflows sideways, its sideways overscroll is contained, so a trackpad neither swipes the browser back nor scrolls the page sideways from that pane. In right-to-left pages the hunk area stays left-to-right, like a code editor: annotation content reads in the page direction, and annotation rows scroll with the code. When two texts differ too much to compare line by line within a bounded amount of work, CodeDiff lists every old line as removed and every new line as added. CodeDiff folds those lines behind a "Large change: N lines" row, where N counts the block's removed plus added lines, with a Show full diff button. A file with more than 2,000 other changed lines starts folded the same way, because every row costs render time. Its line diff is still there when the reader opens it. A fold opens by itself when a line it would hide has an annotation, so no review comment is hidden. Rows are plain DOM with no virtualization: collapse or window very large files.
+
+Do:
+- Render one CodeDiff per file and lay out the list yourself; for a whole git diff, splitUnifiedDiff(text).map(file => <CodeDiff key={file.path ?? file.oldPath} source={file} />) is the multi-file case.
+- Anchor review comments with the CodeDiffLineRef side + lineNumber pair: it is the same in unified and split view.
+- Put file-level actions such as a "Viewed" checkbox in endContent, and drive collapsible={{isOpen, onOpenChange}} from the same state if viewed files should fold away.
+
+Don't:
+- Use CodeDiff for a short diff inside prose or a chat message; a CodeBlock with isDiff (or a ```diff fence in Markdown) is the lighter fit there.
+
+Props:
+- `source`: CodeDiffSource (required) — The file to show, as one value: {before, after} (two versions, diffed; null for the side of an added or deleted file; contextLines, default 3, sets the unchanged lines kept around each change) or {patch} (one file's unified diff, read as written; paths, status, and binary come from the header), each with an optional path (shown in the header, used to infer the language) and oldPath (one that differs from path marks a rename; with patch, both win over the header). CodeDiff diffs again only when a field value changes, so a new object with the same values costs nothing. A splitUnifiedDiff entry is a source as it stands. A patch with more than one file shows its first file and warns in development.
+- `viewMode`: 'unified' | 'split' = 'unified' — 'unified' shows one column with removed lines above their replacements; 'split' shows the old file on the left and the new file on the right, pairing each removed line with the added line that replaced it.
+- `language`: string | CodeLanguage — Syntax-highlighting language: a built-in identifier, or a CodeBlock language value imported on its own (e.g. graphql from @astryxdesign/core/CodeBlock/languages/graphql) or made with createCodeLanguage. Defaults to one inferred from the file name or extension among the built-ins and codeLanguages; an unmatched file renders as plain text.
+- `codeLanguages`: ReadonlyArray<CodeLanguage> — Language values the file name or extension may infer, such as [graphql, dockerfile]; a later entry wins. Pass the same list to every CodeDiff on a review page.
+- `hasLineNumbers`: boolean = true — Show the old and new line-number gutters.
+- `isWrapped`: boolean = false — Wrap long lines instead of scrolling them horizontally. Unwrapped, line numbers and change indicators stay pinned while the code scrolls; in split view each side is its own scroller, the split stays fixed at half and half, and the two sides scroll sideways in lockstep. While a split pane's code overflows sideways, its sideways overscroll is contained: no back/forward swipe and no scroll chaining.
+- `changeIndicator`: 'classic' | 'bars' | 'none' = 'classic' — How changed lines are marked beside their code: 'classic' +/− glyphs, 'bars' (a solid bar for added lines, a dashed bar for removed lines), or 'none'. Screen readers hear "Added"/"Removed" in every mode.
+- `inlineHighlight`: 'word' | 'char' | 'none' = 'word' — Highlight the changed words (or characters) inside each removed line and the added line that replaced it, paired as in split view. A changed run made only of whitespace gets no inline mark. Lines that share nothing but whitespace or less than half of the shorter line (whitespace aside), and a pair too long to compare (more than 250,000 token pairs or 10,000 token edits) get no inline highlight.
+- `hasChangeBackground`: boolean = true — Tint the rows of added and removed lines. Without it only the change indicator, the line numbers, and the inline highlight mark a change.
+- `collapsible`: boolean | {defaultIsOpen?: boolean; isOpen?: boolean; onOpenChange?: (isOpen: boolean) => void} = true — Whether the file header is a disclosure that hides and shows the hunks. Applies when the file has a path to name the control. On by default, starting open. `false` opts out: the hunks always show and the path is plain text. `{defaultIsOpen: false}` starts collapsed; `{isOpen, onOpenChange}` is controlled. Takes the same CollapsibleConfig as Collapsible.
+- `endContent`: ReactNode — Content at the end of the file header, such as a "Viewed" checkbox or a file actions menu.
+- `renderLineAnnotation`: (ref: CodeDiffLineRef) => ReactNode — Render content in a full-width row under a line, such as review comments; return null for lines with nothing to show. In split view the row sits under the line's own side. The ref names the side ('old' or 'new'), the line number, the kind ('added', 'removed', or 'context'), and the line's text without its diff glyph.
+- `onLineNumberClick`: (ref: CodeDiffLineRef, event: MouseEvent<HTMLButtonElement>) => void — Makes each line's number a button, for example to start a comment on that line. The button is the number the line is anchored to: the original number of a removed line, and the changed-file number of an added or unchanged line (an unchanged line's original number stays plain text). Each line number is its own Tab stop. The ref names the side ('old' or 'new'), the line number, the kind ('added', 'removed', or 'context'), and the line's text without its diff glyph.
+- `maxHeight`: number | string — Maximum height of the hunk area before it scrolls.
+- `syntaxTheme`: SyntaxThemeDefinition — Per-instance syntax theme, as on CodeBlock. Without it the nearest SyntaxTheme or the theme syntax colors apply.
+- `ref`: Ref<HTMLDivElement> — Ref forwarded to the root element.
+- `xstyle`: StyleXStyles — StyleX styles for layout customization.
 
 ### Glyph
 

@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `1ef0c42` (2026-12-19) of https://github.com/facebook/astryx.
+Generated from commit `5020ead` (2026-12-20) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -1693,7 +1693,7 @@ Import: `import {Thumbnail} from '@astryxdesign/core/Thumbnail';`
 Thumbnail displays a compact, square preview of an image attachment. It shows a pulsing skeleton while uploading, the image on success, and a placeholder icon when no source is set. Use it in chat composers, file upload lists, or anywhere you need a small image preview with optional remove and click actions.
 
 Do:
-- Always provide a label prop with the file name so the thumbnail and its remove button are accessible to screen readers and show a tooltip on hover.
+- Always provide a label prop with the file name so the thumbnail and its buttons are accessible to screen readers, and the file name shows in a tooltip on hover and on keyboard focus.
 - Use isLoading without a src to show a skeleton during initial upload, and isLoading with a src to show a spinner overlay once a preview URL is available.
 - Pair onClick with a lightbox or detail view so users can inspect the full image; the thumbnail adds button semantics and a hover overlay automatically.
 
@@ -1704,7 +1704,7 @@ Don't:
 Props:
 - `src`: string — Image source URL.
 - `alt`: string — Alt text for the image. When omitted, the image is explicitly decorative (alt="", role="presentation", aria-hidden) and hidden from screen readers; a dev warning fires when src is set with no alt, label, aria-label or aria-labelledby.
-- `label`: string — Accessible label (e.g. file name). Shown as tooltip on hover.
+- `label`: string — Accessible label (e.g. file name). Shown as a tooltip on hover and when the open or remove button has keyboard focus. While the open button can act, a tap on it opens the thumbnail and does not show it.
 - `onRemove`: (e: React.MouseEvent) => void — Callback for the overlaid remove button.
 - `onClick`: (e: React.MouseEvent) => void — Click handler. Adds button semantics and a hover overlay.
 - `isLoading`: boolean = false — Shows skeleton (no src) or upload overlay (with src).
@@ -4390,7 +4390,7 @@ Don't:
 Parameters:
 - `placement`: 'above' | 'below' | 'start' | 'end' = 'above' — Position relative to the trigger. Logical: start/end resolve against the popover's own inherited direction (RTL mirrors in pure CSS).
 - `alignment`: 'start' | 'center' | 'end' = 'center' — Alignment along the placement axis. Logical: start/end resolve against the popover's own inherited direction (RTL mirrors in pure CSS).
-- `delay`: number = 200 — Delay before showing on hover, in milliseconds. It starts when a mouse or pen first moves over the trigger, so a trigger that appears under a still pointer does not open.
+- `delay`: number = 200 — Delay before showing on hover, in milliseconds. It starts when a mouse or pen first moves over the trigger, so a trigger that appears under a still pointer does not open. While a tooltip that a hover opened is still open, and keyboard focus has not reached its trigger since, moving the pointer to this trigger in the same document skips the delay.
 - `hideDelay`: number = 0 — Delay before hiding after mouse or focus leaves, in milliseconds. At 0 the tooltip still waits 100 ms so the pointer can move onto the tooltip; a larger value replaces that wait.
 - `focusTrigger`: 'auto' | 'always' | 'never' = 'auto' — When focus should open the tooltip. auto opens when the trigger itself takes focus, or focus lands inside a trigger that is focusable at that moment, so a roving-tabindex member opens when the arrow keys reach it.
 - `touchTrigger`: 'auto' | 'tap' | 'none' = 'auto' — What a tap does where there is no hover. auto opens on tap unless the trigger performs an action of its own (an aria-disabled control performs none); tap always opens (a button whose only job is revealing the tooltip); none never opens on touch.
@@ -6380,7 +6380,7 @@ Props:
 - `content`: ReactNode (required) — Tooltip content, typically short text.
 - `placement`: 'above' | 'below' | 'start' | 'end' = 'above' — Position relative to the anchor element. Logical: start/end resolve against the popover's own inherited direction (RTL mirrors in pure CSS).
 - `alignment`: 'start' | 'center' | 'end' = 'center' — Alignment along the placement axis. Logical: start/end resolve against the popover's own inherited direction (RTL mirrors in pure CSS).
-- `delay`: number = 200 — Show delay in milliseconds. It starts when a mouse or pen first moves over the trigger, so a trigger that appears under a still pointer does not open.
+- `delay`: number = 200 — Show delay in milliseconds. It starts when a mouse or pen first moves over the trigger, so a trigger that appears under a still pointer does not open. While a tooltip that a hover opened is still open, and keyboard focus has not reached its trigger since, moving the pointer to this trigger in the same document skips the delay.
 - `hideDelay`: number = 0 — Hide delay in milliseconds. At 0 the tooltip still waits 100 ms so the pointer can move onto the tooltip; a larger value replaces that wait.
 - `focusTrigger`: 'auto' | 'always' | 'never' = 'auto' — Controls when focus events trigger the tooltip.
 - `touchTrigger`: 'auto' | 'tap' | 'none' = 'auto' — What a tap does where there is no hover. auto opens on tap unless the trigger performs an action of its own (a button, link, or form control), whose tap belongs to the control; an aria-disabled control performs none, so a tap on it opens its reason. tap always opens, for a button whose only job is to reveal the tooltip; for an info icon, use InfoTip. none never opens on touch.

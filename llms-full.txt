@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `7b8403a` (2026-12-21) of https://github.com/facebook/astryx.
+Generated from commit `32196dc` (2026-12-22) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -1264,6 +1264,7 @@ Props:
 - `value`: string — The value this card stands for in its card group's `value`. It makes the card a member of the group around it, in place of `isSelected` and `onChange`: the group gives the card its selection, a radio or checkbox input, and its disabled default. Outside a group, a member card is unselected and disabled.
 - `isDisabled`: boolean = false — Disables the card. In a card group, a disabled group disables every member card, and an enabled group does not enable a card that disables itself.
 - `children`: ReactNode — Card content.
+- `renderIndicator`: (props: SelectableCardIndicatorProps, details: SelectableCardIndicatorDetails) => ReactNode — Draws the card's indicator at its start, before the content. Its first argument, `props`, is `state` (`'checked'` or `'unchecked'`) and `isDisabled`, the props Core's `RadioIndicator` and `CheckboxIndicator` take, so `props => <RadioIndicator {...props} />` draws one with no mapping. Its second argument, `details`, is `inputType` (`'radio'` or `'checkbox'`) and `defaultIndicator`, the theme's indicator for the input type. To draw from the card's hover, focus or position, render `SelectableCardIndicatorState` inside it: its child function receives `isHovered` (the last mouse or pen that entered the card has not left it, counting any layer the card's content opens as part of the card; touch and an unknown pointer never set it), `isFocused` (the card's input has focus) and `index` (the 0-based position among the group's members; `undefined` on a standalone card and before the card mounts, as in server-rendered HTML). It starts from rest each time it mounts, reads the focus the input already has, and learns hover at the pointer's next enter. A page that does not import it pays nothing for this tracking. Without it the card draws `defaultIndicator`; `() => null` draws none. The indicator is decorative: the card's hidden input keeps the role, name and state.
 - `padding`: 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10 = 4 — Inner padding.
 - `variant`: 'default' | 'transparent' | 'muted' | 'blue' | 'cyan' | 'gray' | 'green' | 'orange' | 'pink' | 'purple' | 'red' | 'teal' | 'yellow' = 'default' — Background color variant.
 - `elevation`: 'none' | 'low' | 'med' | 'high' = 'none' — Resting shadow depth. The selection ring composes on top, so a selected card keeps its shadow.
@@ -1657,7 +1658,7 @@ Text renders styled body text and headings from the theme. Use Text with a seman
 Do:
 - Pick a semantic type (body, label, supporting, large, code) instead of manually setting size and weight; the theme handles the details.
 - Set accessibilityLevel on Heading when the visual level differs from the document outline so screen readers announce the correct hierarchy.
-- Use maxLines with a number to truncate long content; a tooltip appears automatically on hover so no text is lost.
+- Use maxLines with a number to truncate long content; a tooltip shows the full text on hover or tap, and the full text stays in the page for screen readers.
 - Enable hasTabularNumbers for columns of numeric data so digits align vertically across rows.
 
 Don't:
@@ -1673,9 +1674,9 @@ Props:
 - `size`: '4xs' | '3xs' | '2xs' | 'xsm' | 'sm' | 'base' | 'lg' | 'xl' | '2xl' | '3xl' | '4xl' — Explicit font size override. Overrides the size from `type` but preserves other type properties. Prefer using `type` alone.
 - `color`: 'primary' | 'secondary' | 'disabled' | 'placeholder' | 'accent' | 'inherit' — Text color. Defaults to 'secondary' for the 'supporting' type, 'inherit' for the 'inherit' type, and 'primary' for all others. Themes may add custom colors.
 - `weight`: 'normal' | 'medium' | 'semibold' | 'bold' — Font weight override.
-- `display`: 'inline' | 'block' = 'inline' — Display type. Silently overridden to 'block' when maxLines > 0 or hasCapsize is true.
+- `display`: 'inline' | 'block' = 'inline' — Display type. Overridden when hasCapsize is true or maxLines > 0: hasCapsize renders 'block'; otherwise maxLines above 1 renders a line-clamp box and maxLines={1} renders 'block'.
 - `as`: 'span' | 'p' | 'div' | 'label' | 'h1' | 'h2' | 'h3' = 'span' — HTML element to render.
-- `maxLines`: number = 0 — Maximum lines before truncation. 0 means no truncation. When set, shows a tooltip on hover if content is truncated.
+- `maxLines`: number = 0 — Maximum lines before truncation. 0 means no truncation. When the content is cut off and hasTruncateTooltip is not false, a tooltip shows the full text on hover or tap.
 - `hasTruncateTooltip`: boolean | 'above' | 'below' | 'start' | 'end' = true — Controls tooltip behavior for truncated text. true shows the tooltip at the default position, false disables it, or a placement string ('above' | 'below' | 'start' | 'end') sets a specific position.
 - `wordBreak`: 'break-word' | 'break-all' — Word break behavior when truncating. Defaults to 'break-word' for both single-line and multi-line truncation; pass 'break-all' when splitting inside words is intentional. Without truncation, a token longer than its line (a URL, an ID) wraps (`overflow-wrap: break-word`), so in ordinary flow text does not make the page scroll sideways. Inside a flex row, give the flex child `min-width: 0` so it can shrink. A container you style with `overflow-wrap: anywhere` does not reach this text; Astryx's own containers pass their wrap through.
 - `textWrap`: 'wrap' | 'nowrap' | 'balance' | 'pretty' — Text wrapping behavior.
@@ -1684,6 +1685,7 @@ Props:
 - `hasStrikethrough`: boolean = false — Apply strikethrough text decoration.
 - `hasTabularNumbers`: boolean = false — Use tabular (monospace) numbers for aligned numeric data.
 - `id`: string — HTML id attribute.
+- `ref`: Ref<HTMLElement> — Ref to the rendered element, the one `as` selects.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value: not an inline style object like style={{}}.
 
 ### Thumbnail
@@ -1911,11 +1913,11 @@ Props:
 
 Import: `import {Dot} from '@astryxdesign/core/StatusDot';`
 
-A small colored dot that communicates status like online/offline presence or severity levels. Supports five semantic variants and an optional pulse animation. Always pair with a visible text label, as color alone should not carry meaning.
+A small colored dot that communicates status like online/offline presence or severity levels. Supports five semantic variants and an optional pulse animation. Color alone should not carry the status: pair the dot with a visible text label, give each status its own `icon`, or let the surrounding UI say it.
 
 Do:
 - Use StatusDot as a binary present/absent signal; avoid encoding many distinct states in a single dot, since color and size alone cannot reliably distinguish them.
-- Always pair with a visible text label so status is not conveyed by color alone.
+- Give the status a non-color mark: a visible text label, a different `icon` per status, or the surrounding UI.
 - Provide a descriptive `label` prop for screen reader accessibility.
 - Pair the dot with an icon that carries the status as a distinct shape when it must stand on its own without adjacent text, so meaning survives without color.
 - If you can't add a label or an icon, make sure the status is conveyed elsewhere accessibly (e.g. adjacent text, a table column, or a live region).
@@ -2353,7 +2355,7 @@ Props:
 - `isReadOnly`: boolean = false — Whether the checkbox is read-only. Displays the current state at full opacity but prevents interaction. Unlike `isDisabled`, read-only checkboxes are not visually dimmed.
 - `isOptional`: boolean = false — Whether the field is optional. Mutually exclusive with isRequired.
 - `isRequired`: boolean = false — Whether the checkbox is required. Mutually exclusive with isOptional.
-- `size`: 'sm' | 'md' = 'md' — The size of the checkbox. sm for compact layouts, md for default. Under a coarse pointer a labelled checkbox’s target grows toward 44 px through an invisible hit area. It never shrinks below the row and stops at half the gap to a closer neighbour; nothing changes size.
+- `size`: 'sm' | 'md' = 'md' — The size of the checkbox. sm for compact layouts, md for default. Under a coarse pointer a labelled checkbox’s target grows toward 44 px through an invisible hit area. It never shrinks below the row, and nothing changes size. A tap on another control’s visible box inside the same container as this one goes to that control, unless that control holds this one or the browser does not hit-test it (one styled `pointer-events: none`, such as a disabled Link, one in an `inert` subtree, or one inside a shadow root that does not hold this control, or inside an iframe), and a tap in empty space where hit areas overlap goes to the nearest control inside the same container as this one.
 - `onFocus`: (e: FocusEvent<HTMLInputElement>) => void — Callback fired when the checkbox receives focus.
 - `onBlur`: (e: FocusEvent<HTMLInputElement>) => void — Callback fired when the checkbox loses focus.
 - `labelIcon`: ReactNode | IconType — Built-in meaning or custom content displayed before the label text. See `astryx docs icons` for the built-in meanings.
@@ -2924,6 +2926,7 @@ Props:
 - `mode`: 'input' | 'dropzone' = 'input' — Visual mode. 'input' is a compact inline style; 'dropzone' is a larger area with drag-and-drop support.
 - `status`: {type: 'error' | 'warning' | 'success', message?: string} — Validation status: applies a colored border. If message is provided, displays a floating message below the input. Error type also sets aria-invalid. A status you pass replaces the built-in accept, maxSize and maxFiles rejection message, so that message is not shown or announced while status is set.
 - `statusVariant`: 'attached' | 'detached' | 'tooltip' = 'attached' in input mode; 'detached' in dropzone mode — How the status message is placed relative to the input. attached overlaps directly below the input (bordered treatment); detached floats below as a separate element with spacing; tooltip hides the message box and surfaces it in a tooltip on the status icon. Dropzone mode does not support attached, so a dropzone defaults to detached; an explicit attached keeps its released rendering until the next minor release, which resolves it to detached.
+- `size`: 'sm' | 'md' | 'lg' = the surrounding SizeProvider size, else 'md' — Size variant of the input. Applies to input mode, where the row height matches same-size single-line inputs; dropzone mode keeps its own geometry.
 - `labelTooltip`: string — Tooltip text displayed in an info icon at the end of the label.
 - `width`: SizeValue — Width of the field (number = pixels, string used as-is, e.g. "100%"). Sizes the whole field (label, control, and status) so they stay aligned. No effect in a horizontal-labels FormLayout.
 - `containerXstyle`: StyleXStyles — StyleX styles for the field container (label, control, and status together). No effect inside InputGroup (style the InputGroup instead) or in a `horizontal-labels` FormLayout. Root `xstyle`, `className`, and `style` are not accepted.
@@ -3868,6 +3871,7 @@ Do:
 - Use `isReorderable` for rows that must stay put, such as a pinned first row.
 - Offer reorder mode from your own UI too, such as a row's context menu, with `reorderable.start(item.id)`.
 - Set `handle: {revealBehavior: 'adaptive'}` where reordering is occasional and rows should stay quiet until hovered; keep handles shown where people must find them at a glance, such as a list whose only purpose is ordering.
+- For elements no collection renders, call `reorderable.attach(container, {items})` once the container exists, return `{key, element, handle}` for each item in order from `items()`, and call `detach()` when the container goes.
 
 Don't:
 - Use React's `key` as the reorder key, or index-based keys: a move changes every index after it.
@@ -3879,7 +3883,7 @@ Parameters:
 - `options.handle`: {placement?: 'start' | 'end'; revealBehavior?: 'always' | 'adaptive'} — Where each item's handle sits and when it shows. `placement` is the item edge it sits at: 'end' (default), after the item's content, or 'start', before it. With `revealBehavior: 'always'`, the handle takes its own place in the item and its grip always shows. With `revealBehavior: 'adaptive'`, the handle shows while its item is hovered or holds the focus where the primary pointer is fine, and always where it is coarse; where it shows only on hover or focus, it takes no space and hangs outside the item's content, so the content keeps its place. The collection takes that room from its container's padding, and moves its items in by any room the padding lacks. Without it, the collection decides: List and TransferList use 'always', and ListInput uses 'adaptive'. The same options serve all three.
 
 Returns:
-- `reorderable`: Reorderable — The collection's reorder behavior: pass it as `List`'s `reorderable` prop, with an `itemKey` on each `ListItem`. Make it once per collection (with useMemo); one made on every render still works. Its one method, `start(key)`, enters reorder mode for that item from your own UI (a Move item in its context menu, a toolbar button): the focus moves to its handle, as activating it does; a key that cannot move or is not mounted does nothing and warns in development. One object may serve several collections, each reordering on its own; `start` then uses the one mounted last.
+- `reorderable`: Reorderable — The collection's reorder behavior: pass it as `List`'s `reorderable` prop, with an `itemKey` on each `ListItem`. Make it once per collection (with useMemo); one made on every render still works. Its `start(key)` enters reorder mode for that item from your own UI (a Move item in its context menu, a toolbar button): the focus moves to its handle, as activating it does; a key that cannot move or is not mounted does nothing and warns in development. One object may serve several collections, each reordering on its own; `start` then uses the one mounted last. Its `attach(container, {items})` reorders plain elements you render, without a collection component: `items()` returns each item's `key`, `element` and `handle` in order; as of the latest `items()` read, the handle of each item with a key that `isReorderable` accepts unless it is disabled, marked `aria-disabled`, a field that takes typing (a text input, a text area, or editable content), or outside its item or the container, becomes a reorder mode toggle named for its item while the container is not inside a shadow root, and `start(key)` reaches only such wired handles; the document body is not supported as a container; apply each move by the end of the same task, or it is refused and announced; `detach()` removes everything it added, except the page's shared live regions, which other components announce through too, and a dialog live region that another component's message is in or waiting for. Dragging an attached handle is not built, and attached items move up and down only.
 
 ### useClickableContainer
 
@@ -4027,12 +4031,12 @@ Returns:
 
 Import: `import {useHotkeys} from '@astryxdesign/core/hooks';`
 
-Registers global keyboard shortcuts with a single window keydown listener per hook instance. Handlers live in a ref, so re-renders never re-subscribe. Skips events from typing targets (input, textarea, select, contenteditable) unless allowInInputs, skips defaultPrevented events, and calls preventDefault() on match. SSR-safe.
+Registers global keyboard shortcuts with a single window keydown listener per hook instance. Handlers live in a ref, so re-renders never re-subscribe. Skips events from typing targets (input, textarea, select, contenteditable) unless allowInInputs, skips defaultPrevented events, and calls preventDefault() on match. While a modal layer is open, only hooks inside the topmost one fire; anchored menus and popovers and tooltips leave page shortcuts working, and a menu or popover shown as a bottom sheet is a modal layer. SSR-safe.
 
 Do:
 - Use for app-level shortcuts like command palettes (mod+k), help overlays ("?"), and navigation keys.
 - Pair with the Kbd component to display the same combo you register; both resolve "mod" per platform identically.
-- Use isDisabled to suspend shortcuts while a modal or wizard owns the keyboard, instead of unmounting the hook.
+- Page shortcuts already stand down while a modal layer (Dialog, scrim Drawer or BottomSheet, Lightbox, MobileNav, a bottom-sheet menu or popover) is open; shortcuts registered inside it still fire. Use isDisabled for a user-facing off switch instead of unmounting the hook.
 
 Don't:
 - Use for focus-scoped keyboard navigation inside a widget; use useListFocus or useGridFocus instead.
@@ -4604,6 +4608,7 @@ Props:
 - `children`: ReactNode (required) — Main content area, rendered in the main landmark: a div with role="main", not a <main> element.
 - `contentPadding`: 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10 = 0 — Padding for the main content area. Set based on the dominant content pattern: 4 (16px) for forms/settings/text, 0 for dashboards/maps/tables. Override individual sections with Section.
 - `topNav`: ReactNode — Top navigation slot, typically TopNav.
+- `hiddenRegions`: ReadonlyArray<'topNav' | 'sideNav'> — The navigation regions to hide while they stay mounted, such as ['topNav', 'sideNav'] for a focus mode. A hidden region takes no space, its contents are inert and keep their state, and focus inside it moves to the main content. It slides out by its edge as the content takes its space, in one motion. On a phone, the drawer leaves out each hidden region, and its menu button goes when nothing is left to show. The banner and content cannot be hidden. Controlled: render your own control in the content to show the regions again.
 - `sideNav`: ReactNode — Side navigation slot, typically SideNav.
 - `mobileNav`: false | MobileNavConfig | ReactNode — Mobile navigation configuration. Accepts false (disable), a config object (tune auto behavior), or ReactNode (full custom drawer). The config object is {hasToggle?: boolean, isOpen?: boolean, onOpenChange?: (isOpen: boolean) => void, content?: ReactNode, breakpoint?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | 'none', defaultIsMobile?: boolean}; breakpoint defaults to 'md', resolves through the nearest Theme's widthBreakpoints, and switches to the wider layout at equality. 'none' is always non-mobile and ignores defaultIsMobile.
 - `banner`: ReactNode — Banner slot for system-wide announcements, placed above the topNav.
@@ -5710,7 +5715,7 @@ Props:
 - `edge`: 'padded' | 'outset' | 'outsetStart' | 'outsetEnd' | 'bleed' = 'padded' — Where the first and last tab sit relative to the content line of the container around the TabList: the line that a heading above the strip and the content below it start on. 'padded' keeps each tab's own padding, so the first label starts that padding in from the line. 'outset' moves the first label to the line, and the last one too when the tabs reach the end of the row; the edge tabs keep their padding, so their hover, press, and focus paint reaches past it into the container's padding, while the TabList box and its hasDivider divider stay on the line. 'outsetStart' and 'outsetEnd' do the same at one edge only. 'bleed' moves the labels the same way and also stretches the TabList box and its divider to the container's padding edges. The outset values and 'bleed' read the padding of the nearest container that publishes it: a Card, Section, Dialog, BottomSheet, or Drawer, a Layout region, or a padded ScrollableArea. Outside such a container they place the tabs as 'padded' does, and when the container's padding is smaller than a tab's own, the label moves only as far as that padding. The outset values also place the tabs as 'padded' does in a layout="fill" strip, a toolbar or a banner, which aligns its own edge items. 'outset' is for a tab bar that spans its container: when other content shares the row, use 'outsetStart' if the content comes after the tabs and 'outsetEnd' if it comes before them, so the tabs do not reach over it. A theme's paddingInline, paddingInlineStart, paddingInlineEnd or padding shorthand whose left and right match on the base tab target sets how far the edge tabs move, also when it is set only in a dark or light block (a physical side, or a shorthand whose left and right differ, does not); a selected-state, size or TabMenu padding wider than it moves its tab only as far as the base padding, so that label stays the difference inside the line. Inline edges only: block-edge docking stays with the surrounding layout.
 - `isFullBleed`: boolean — Deprecated (DEP-0019): use edge="bleed", which this sets. It still works, and edge wins when both are set. `astryx upgrade` rewrites existing usage.
 - `role`: AriaRole — ARIA role for the strip. 'tablist' asks for the WAI-ARIA tabs pattern: role="tablist" / role="tab" and aria-selected, with each tab pointing at the panel it controls via its panelId; only tabs may live in a tablist strip, and an href on a tab is ignored there. Left unset, the strip is a nav landmark marking the current tab with aria-current. Any other value is passed through to the element unchanged.
-- `overflow`: 'auto' | 'scroll' | 'visible' = 'auto' — What happens when the tabs are wider than the strip. 'auto' lets the component choose, which today always scrolls. 'scroll' scrolls the tabs horizontally, with edge fades and arrow affordances for pointers that can hover. 'visible' turns overflow handling off and lets the tabs spill out of the strip. The selected tab is always scrolled back into view.
+- `overflow`: 'auto' | 'scroll' | 'visible' = 'auto' — What happens when the tabs are wider than the strip. 'auto' lets the component choose, which today always scrolls. 'scroll' scrolls the tabs horizontally, with edge fades and arrow buttons. 'visible' turns overflow handling off and lets the tabs spill out of the strip. The selected tab is always scrolled back into view.
 - `children`: ReactNode (required) — Tab and TabMenu items to render inside the strip. TabMenu is for the navigation pattern: under role="tablist" put only Tab children in the strip, and render menus and other controls outside it.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value: not an inline style object like style={{}}.
 
@@ -7051,7 +7056,7 @@ Props:
 - `getIsItemExpandable`: (item: T) => boolean — Control which rows are expandable. Non-expandable rows show no chevron, no context-menu action, and never render a panel. Defaults to all rows expandable.
 - `panelVariant`: 'muted' | 'transparent' = 'transparent' — Background behind the detail panel. 'transparent' (default) paints nothing: the panel is the row's continuation and takes whatever surface the table sits on, so a Card shows through and a striped table's zebra reads on unchanged. 'muted' washes it, marking it as commentary rather than another row of data — reach for it in a bare table with no card, dividers or striping, where nothing else makes that distinction. The wash is a low-alpha near-black, so it is close to invisible over a dark card: 'muted' is largely a light-theme effect.
 - `hasRowClickExpansion`: boolean = false — Toggle a row by clicking anywhere on it, not only on its chevron. A pointer-only convenience layered over the chevron, which stays the accessible control for keyboard and assistive tech. Clicks on interactive cell content (buttons, links, form controls) or on a text selection do not toggle, and non-expandable rows stay inert.
-- `animatedLayout`: AnimatedLayout — A handle from useAnimatedLayout. With it, opening or closing a panel glides the rows after it (and the content after the table) to their new places instead of jumping, the opening panel plays in on the same motion, and each row's divider moves with it. Under Reduce Motion the rows fade in place on a touch screen and change at once with a mouse; in a table with column lines (dividers columns or grid, which do not move yet) they change at once. Without it, rows jump.
+- `animatedLayout`: AnimatedLayout — A handle from useAnimatedLayout. With it, opening or closing a panel glides the rows after it (and the content after the table) to their new places instead of jumping, the opening panel plays in on the same motion, and each row's divider moves with it. Under Reduce Motion the rows fade in place on every pointer; in a table with column lines (dividers columns or grid, which do not move yet) they change at once. Without it, rows jump.
 
 ### useTableRowIndex (subcomponent/hook)
 

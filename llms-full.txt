@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `32196dc` (2026-12-22) of https://github.com/facebook/astryx.
+Generated from commit `cfacb84` (2026-12-24) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -1264,6 +1264,7 @@ Props:
 - `value`: string — The value this card stands for in its card group's `value`. It makes the card a member of the group around it, in place of `isSelected` and `onChange`: the group gives the card its selection, a radio or checkbox input, and its disabled default. Outside a group, a member card is unselected and disabled.
 - `isDisabled`: boolean = false — Disables the card. In a card group, a disabled group disables every member card, and an enabled group does not enable a card that disables itself.
 - `children`: ReactNode — Card content.
+- `labelField`: ReactElement — A TextInput or TextArea that takes the label's place, as in a "Something else" option. The card's `label` names it and is its placeholder, and the field shows no status of its own: show the choice's status beside the group. Focusing it or typing in it picks the card; it is reachable by Tab only while the card is picked, and the card's radio or checkbox is described by what was typed, except in a password field. A printable key on the card's control moves into it, and ↑ at its start moves back; ↑ leaves an email field only when it's empty, since an email field reports no caret. Both the card's value and the field's text submit.
 - `renderIndicator`: (props: SelectableCardIndicatorProps, details: SelectableCardIndicatorDetails) => ReactNode — Draws the card's indicator at its start, before the content. Its first argument, `props`, is `state` (`'checked'` or `'unchecked'`) and `isDisabled`, the props Core's `RadioIndicator` and `CheckboxIndicator` take, so `props => <RadioIndicator {...props} />` draws one with no mapping. Its second argument, `details`, is `inputType` (`'radio'` or `'checkbox'`) and `defaultIndicator`, the theme's indicator for the input type. To draw from the card's hover, focus or position, render `SelectableCardIndicatorState` inside it: its child function receives `isHovered` (the last mouse or pen that entered the card has not left it, counting any layer the card's content opens as part of the card; touch and an unknown pointer never set it), `isFocused` (the card's input has focus) and `index` (the 0-based position among the group's members; `undefined` on a standalone card and before the card mounts, as in server-rendered HTML). It starts from rest each time it mounts, reads the focus the input already has, and learns hover at the pointer's next enter. A page that does not import it pays nothing for this tracking. Without it the card draws `defaultIndicator`; `() => null` draws none. The indicator is decorative: the card's hidden input keeps the role, name and state.
 - `padding`: 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10 = 4 — Inner padding.
 - `variant`: 'default' | 'transparent' | 'muted' | 'blue' | 'cyan' | 'gray' | 'green' | 'orange' | 'pink' | 'purple' | 'red' | 'teal' | 'yellow' = 'default' — Background color variant.
@@ -1706,6 +1707,7 @@ Don't:
 Props:
 - `src`: string — Image source URL.
 - `alt`: string — Alt text for the image. When omitted, the image is explicitly decorative (alt="", role="presentation", aria-hidden) and hidden from screen readers; a dev warning fires when src is set with no alt, label, aria-label or aria-labelledby.
+- `htmlLoading`: 'eager' | 'lazy' — The image's native loading attribute. Use 'lazy' for thumbnails outside the first viewport, such as in a long list. Left out, the image has no loading attribute.
 - `label`: string — Accessible label (e.g. file name). Shown as a tooltip on hover and when the open or remove button has keyboard focus. While the open button can act, a tap on it opens the thumbnail and does not show it.
 - `onRemove`: (e: React.MouseEvent) => void — Callback for the overlaid remove button.
 - `onClick`: (e: React.MouseEvent) => void — Click handler. Adds button semantics and a hover overlay.
@@ -2130,7 +2132,7 @@ Parameters:
 
 Returns:
 - `hintElement`: ReactNode — The popover hint element to render inside the composite container (as the last child). Portals to the top layer via popover="manual", renders arrow keys with Kbd, and manages its own visibility; render it unconditionally.
-- `onFocus`: (e: React.FocusEvent) => void — Attach to the container onFocus. Shows the hint on the first keyboard-focus (:focus-visible) entry from outside the composite.
+- `onFocus`: (e: React.FocusEvent) => void — Attach to the container onFocus. The hint can appear once when keyboard focus (:focus-visible) enters the group's own controls from outside or from a nested group with an enabled hint. When that group handles focus, this hint stays hidden or closes if open.
 - `onBlur`: (e: React.FocusEvent) => void — Attach to the container onBlur. Hides the hint when focus leaves the composite entirely, and re-anchors when focus moves within.
 - `onKeyDown`: (e: React.KeyboardEvent) => void — Attach to the container onKeyDown. Dismisses the hint on the first arrow press (the user has discovered the interaction). Never prevents default or stops propagation.
 
@@ -2235,14 +2237,14 @@ Parameters:
 - `options.onToggleExpand`: (id: string) => void — Called to expand/collapse the treeitem with the given id (ArrowRight on a collapsed parent, ArrowLeft on an expanded parent, Enter/Space on a parent without its own action).
 - `options.onActivate`: (item: HTMLElement, id: string | undefined) => boolean | undefined — Called when Enter/Space activates a treeitem. Return true when handled; return false/undefined to let the hook fall back to toggling expansion.
 - `options.onActiveChange`: (id: string | undefined) => void — Notified when the hook moves focus to a treeitem. Consumers use this to move a single roving tab stop.
-- `options.hasRovingTabIndex`: boolean = false — When true, the hook owns a single roving tab stop across the visible treeitems (stamps tabindex 0/-1, repairs on mount, moves with navigation). Preserves an existing tabindex="0" seed on mount. Attach the returned `handleFocus` to keep the stop in sync after clicks.
+- `options.hasRovingTabIndex`: boolean = false — When true, the hook owns a single roving tab stop across the visible treeitems (stamps tabindex 0/-1, repairs on mount, moves with navigation). Preserves an existing tabindex="0" seed on mount. Attach the returned `handleFocus` so the stop follows a click or programmatic focus.
 - `options.typeahead`: boolean = true — Whether typeahead (jump to next item whose text starts with the typed characters, ignoring case, accents, the stroked letters đ ł ø ħ ŧ ƀ and Turkish ı/İ in every locale) is enabled.
 - `options.typeaheadResetMs`: number = 500 — Delay, in ms, after which the typeahead buffer resets.
 
 Returns:
 - `treeRef`: React.RefObject<HTMLElement | null> — Ref to attach to the tree container element (role="tree").
 - `handleKeyDown`: (e: React.KeyboardEvent) => void — Key down handler to attach to the tree container.
-- `handleFocus`: (e: React.FocusEvent) => void — Focus handler to attach to the container's onFocus. Keeps the roving tab stop in sync when hasRovingTabIndex is enabled; a no-op otherwise, so always safe to attach.
+- `handleFocus`: (e: React.FocusEvent) => void — Focus handler to attach to the container's onFocus. When hasRovingTabIndex is enabled it moves the roving tab stop to the enabled item that owns the focus target, so a click or programmatic focus carries the stop with it; focus outside every item only repairs the stop. A no-op otherwise, so always safe to attach.
 - `focusFirst`: () => void — Focus the first enabled visible treeitem.
 - `focusLast`: () => void — Focus the last enabled visible treeitem.
 
@@ -2817,10 +2819,10 @@ Props:
 - `isLoading`: boolean = false — Whether the switch is in a loading state, showing a spinner inside the thumb. While busy (isLoading, or a pending changeAction whose new state value does not show yet) the switch ignores toggles, sets aria-busy, and announces "Loading" once.
 - `isLabelHidden`: boolean = false — Visually hides the label while keeping it accessible to screen readers.
 - `description`: string — Description text displayed below the label.
-- `isDisabled`: boolean = false — Blocks toggling while the switch stays focusable: it is announced as unavailable through aria-disabled instead of the native disabled attribute, and it is left out of form submission.
+- `isDisabled`: boolean = false — Blocks toggling while the switch stays focusable: it is announced as unavailable through aria-disabled instead of the native disabled attribute. It is left out of form submission and does not block a required form.
 - `size`: 'sm' | 'md' = 'md' — Size variant controlling track and thumb dimensions. sm (32x20px) matches sm checkbox/radio vertical rhythm; md (40x24px, default) matches md checkbox/radio vertical rhythm.
 - `htmlName`: string — The HTML name attribute for the underlying checkbox input, useful for form submissions (submits "on" when the switch is on).
-- `disabledMessage`: string — Explains why the switch is disabled. With isDisabled, shows the reason in a tooltip on hover and keyboard focus. Use this instead of wrapping a disabled Switch in Tooltip.
+- `disabledMessage`: string — Explains why the switch is disabled. With isDisabled, shows the reason in a tooltip on hover and keyboard focus and adds it to the switch description. Use this instead of wrapping a disabled Switch in Tooltip.
 - `isOptional`: boolean = false — Whether the field is optional. Mutually exclusive with isRequired.
 - `isRequired`: boolean = false — Whether the switch is required. Mutually exclusive with isOptional.
 - `status`: {type: 'warning' | 'error' | 'success', message?: string} — Status indicator with type and optional message. When status.message is set, displays a colored message below the switch; type "error" sets aria-invalid.
@@ -3109,6 +3111,7 @@ Import: `import {Label} from '@astryxdesign/core/TextArea';`
 TextArea is a multi-line text input for collecting longer-form content like comments, descriptions, or messages. Use it when the expected input spans multiple lines. For shorter, single-line values, use TextInput.
 
 Do:
+- Inside a SelectableCard's `labelField`, the field takes the card's `label` as its name and placeholder and shows no character counter and no status of its own; show the choice's status beside the group.
 - Provide a visible label so users know what to enter. If the label must be hidden, set isLabelHidden with a descriptive label for screen readers.
 - Set maxLength with a character counter when there is a defined limit; it helps users stay within bounds before they submit.
 - Keep Return a line break in a multi-line field. Relabel it with enterKeyHint (send, done) only when your own Enter handling does what the label says.
@@ -3447,6 +3450,7 @@ Import: `import {TextInput} from '@astryxdesign/core/TextInput';`
 TextInput collects short-form text like names, emails, or search queries. Use it for single-line values where the expected input is brief. Pair it with validation status to guide users through required or formatted fields.
 
 Do:
+- Inside a SelectableCard's `labelField`, the field takes the card's `label` as its name and placeholder and shows no status of its own; show the choice's status beside the group.
 - Always provide a visible label so users know what the field is for. Only hide the label when surrounding context makes it obvious, like a search bar with a magnifying-glass icon.
 - Use validation status with a message to explain what went wrong: "Email must include @" is better than just turning the border red.
 - Set width to match the expected content length so users can gauge how much to type: narrow for zip codes, medium for names, wide for URLs. size changes the height, not the width.
@@ -3761,7 +3765,7 @@ Composable combobox engine providing a bare input, search, keyboard navigation, 
 
 Do:
 - Use Typeahead or Tokenizer for standard fields; they wrap BaseTypeahead with input chrome and selected-value rendering it intentionally omits.
-- Provide your own visible label or aria-label and custom input wrapper so the bare combobox has an accessible name, focus treatment, border, and layout.
+- Name the bare combobox with `label` when it shows no visible label, or point your visible `<label htmlFor>` at its `id`, and provide a custom input wrapper for focus treatment, border, and layout.
 - Pass anchorRef pointing to your wrapper so the dropdown positions against your custom input chrome, not just the bare input element.
 - Rely on Escape to cancel pending source work: it hides the popup and calls searchSource.cancel. An answer that arrives later does not reopen the popup; it is kept for the next open.
 
@@ -3797,6 +3801,7 @@ Props:
 - `inputId`: string — Legacy input-specific alias for native id. When provided, it takes precedence; otherwise native id is preserved.
 - `ariaDescribedBy`: string — Legacy input-specific alias for native aria-describedby. When provided, it takes precedence; otherwise the native attribute is preserved.
 - `ariaLabelledBy`: string — Legacy input-specific alias for native aria-labelledby. When provided, it takes precedence; otherwise the native attribute is preserved.
+- `label`: string — The input's accessible name, for a direct caller that shows no visible label. A composed owner's visible label, given through aria-labelledby, names the input instead.
 
 ### InputGroupText (subcomponent/hook)
 
@@ -4181,7 +4186,7 @@ Returns:
 - `hide`: () => void — Imperatively hide the layer.
 - `isOpen`: boolean — Whether the layer is currently open.
 - `id`: string — Unique ID for aria-describedby or other ARIA relationships.
-- `render`: (children: ReactNode, props: ContextRenderProps | FixedRenderProps) => ReactNode — Render function for the popover element. Pass placement/alignment in context mode or x/y in fixed mode. Context mode also takes `role` and `aria-label` (name the layer for assistive technology), `as` ('div' or 'span'), `xstyle`/`className`/`style`, and `onMouseEnter`/`onMouseLeave`; fixed mode also takes `xstyle`/`className`/`style`. Context defaults: placement 'above', alignment 'center', positioning 'anchor', no offset. Placement/alignment are logical: they map to logical anchor() insets, which resolve against the popover's own inherited direction, so RTL contexts mirror automatically in pure CSS. Pass `positioning: "custom"` in context mode to author position styles yourself via `style` (e.g. explicit anchor() insets or an anchor-size() cover): the hook keeps the popover behavior and position-anchor wiring but derives no position styles, including the automatic RTL mirroring, which becomes your responsibility. Pass `offset` (a CSS length; a number is px) in context mode for clearance from the anchor: it applies to both edges of the placement axis, so the gap survives a flip. Layers are flush by default. Context mode first renders an inert `<template>` marker in matching server and client markup. The final layer stays at that JSX position if its parent is safe; otherwise it is portaled to the nearest ancestor outside paragraphs, links, buttons, inline formatting, and structurally restricted containers. The nearest safe host keeps CSS custom properties inheriting live, while the layer preserves direction and writing mode from its JSX position. By default this resolution occurs after hydration so closed-layer DOM remains available, and it re-renders only the slot that holds the marker and the layer, not the component that called the hook (which renders again only when a resolved mount is replaced by a render call that moved to another host); `lazyMount` defers it until `show()` and unmounts the content again on hide while the marker remains. The Popover API promotes the layer to the top layer when shown, so it escapes ancestor clipping and stacking wherever it is hosted. When the layer would overflow the viewport, position-try fallbacks flip it to the opposite side, then slide it along the alignment axis, so it stays on screen near viewport edges, even when its trigger runs past the edge, as long as the layer fits between the viewport gutters.
+- `render`: (children: ReactNode, props: ContextRenderProps | FixedRenderProps) => ReactNode — Render function for the popover element. Pass placement/alignment in context mode or x/y in fixed mode. Context mode also takes `role` and `aria-label` (name the layer for assistive technology), `as` ('div' or 'span'), `xstyle`/`className`/`style`, and `onMouseEnter`/`onMouseLeave`; fixed mode also takes `xstyle`/`className`/`style`. Context defaults: placement 'above', alignment 'center', positioning 'anchor', no offset. Placement/alignment are logical: they map to logical anchor() insets, which resolve against the popover's own inherited direction, so RTL contexts mirror automatically in pure CSS. Pass `positioning: "custom"` in context mode to author position styles yourself via `style` (e.g. explicit anchor() insets or an anchor-size() cover): the hook keeps the popover behavior and position-anchor wiring but derives no position styles, including the automatic RTL mirroring, which becomes your responsibility. Pass `offset` (a CSS length; a number is px) in context mode for clearance from the anchor: it applies to both edges of the placement axis, so the gap survives a flip. Layers are flush by default. Context mode first renders an inert `<template>` marker in matching server and client markup. The final layer stays at that JSX position if its parent is safe; otherwise it is portaled to the nearest ancestor outside paragraphs, links, buttons, inline formatting, and structurally restricted containers. The nearest safe host keeps CSS custom properties inheriting live, while the layer preserves direction and writing mode from its JSX position. By default this resolution occurs after hydration so closed-layer DOM remains available, and it re-renders only the slot that holds the marker and the layer, not the component that called the hook (which renders again only when a resolved mount is replaced by a render call that moved to another host); `lazyMount` defers it until `show()` and unmounts the content again on hide while the marker remains. The Popover API promotes the layer to the top layer when shown, so it escapes ancestor clipping and stacking wherever it is hosted. When the layer would overflow the viewport, position-try fallbacks flip it to the opposite side, then slide it along the alignment axis (Chromium before 135 only slides), so it stays on screen near viewport edges, even when its trigger runs past the edge, as long as the layer fits between the viewport gutters.
 
 ### useLightbox
 
@@ -4387,7 +4392,7 @@ Headless hook for hover/focus-triggered tooltips. Builds on useLayer with hover 
 Do:
 - Use for brief text labels that describe icon buttons, truncated text, abbreviations, or compact controls.
 - Prefer the Tooltip component for standard wrapping; use the hook when the trigger is not a simple child.
-- For a toggle-style trigger, have your own button call show() and hide() on each press. Give it aria-describedby set to describedBy and aria-expanded (true while show() holds the tooltip, false after hide() or onHide), and keep its own accessible name. For an info icon, use InfoTip instead.
+- For a toggle-style trigger, pass clickTrigger: 'toggle' and spread triggerProps on your own button; it keeps its own accessible name, and the hook sets the ARIA state. For an info icon, use InfoTip instead.
 
 Don't:
 - Put interactive content inside tooltips: use Popover or HoverCard instead.
@@ -4399,6 +4404,7 @@ Parameters:
 - `hideDelay`: number = 0 — Delay before hiding after mouse or focus leaves, in milliseconds. At 0 the tooltip still waits 100 ms so the pointer can move onto the tooltip; a larger value replaces that wait.
 - `focusTrigger`: 'auto' | 'always' | 'never' = 'auto' — When focus should open the tooltip. auto opens when the trigger itself takes focus, or focus lands inside a trigger that is focusable at that moment, so a roving-tabindex member opens when the arrow keys reach it.
 - `touchTrigger`: 'auto' | 'tap' | 'none' = 'auto' — What a tap does where there is no hover. auto opens on tap unless the trigger performs an action of its own (an aria-disabled control performs none); tap always opens (a button whose only job is revealing the tooltip); none never opens on touch.
+- `clickTrigger`: 'none' | 'toggle' = 'none' — What a click on the trigger does. none: a press closes a showing preview and nothing pins it; toggle makes the trigger your own button: a click pins the tooltip open, and the next click closes it. Spread triggerProps on that button, which keeps its own accessible name. Hover and focus previews keep their behavior.
 - `isEnabled`: boolean = true — Whether hover and focus triggers are enabled.
 - `isOpen`: boolean — Controlled open state. true force-shows; false force-hides, and focus that would show it calls onShow; undefined lets hover/focus manage visibility.
 - `isDefaultOpen`: boolean = false — Whether the tooltip should be shown on mount.
@@ -4415,6 +4421,7 @@ Returns:
 - `renderTooltip`: (children: ReactNode, props?: Omit<ContextRenderProps, 'positioning'>) => ReactNode — Render function for the anchor-positioned tooltip content. The positioning opt-out is excluded: the tooltip always derives its position from placement/alignment.
 - `show`: () => void — Opens the tooltip now and keeps it open until hide(), Escape, a press or touch scroll outside, or focus leaving its trigger. When show() runs during a press on the trigger, the hold also ends if that press ends off the trigger. Its text is announced once, and onShow fires. Under a controlled isOpen it only calls onShow. Does nothing while isEnabled is false.
 - `hide`: () => void — Closes the tooltip now, and onHide fires. Under a controlled isOpen it only calls onHide.
+- `triggerProps`: {ref, 'aria-describedby', 'aria-expanded'?, onClick?, role?, tabIndex?, onKeyDown?, onKeyUp?} — Props to spread on the trigger: ref and aria-describedby, present in server markup. With clickTrigger: 'toggle' while the tooltip is enabled, also aria-expanded (true while the tooltip is pinned) and the onClick that pins or closes it. On an element that is not a native button it also gives the button role, one Tab stop, and Enter and Space as a click. Compose your own onClick, onKeyDown or aria-describedby with these yourself.
 
 ## Keyboard
 
@@ -5714,7 +5721,7 @@ Props:
 - `hasDivider`: boolean = false — Whether to show a bottom border divider under the tab list.
 - `edge`: 'padded' | 'outset' | 'outsetStart' | 'outsetEnd' | 'bleed' = 'padded' — Where the first and last tab sit relative to the content line of the container around the TabList: the line that a heading above the strip and the content below it start on. 'padded' keeps each tab's own padding, so the first label starts that padding in from the line. 'outset' moves the first label to the line, and the last one too when the tabs reach the end of the row; the edge tabs keep their padding, so their hover, press, and focus paint reaches past it into the container's padding, while the TabList box and its hasDivider divider stay on the line. 'outsetStart' and 'outsetEnd' do the same at one edge only. 'bleed' moves the labels the same way and also stretches the TabList box and its divider to the container's padding edges. The outset values and 'bleed' read the padding of the nearest container that publishes it: a Card, Section, Dialog, BottomSheet, or Drawer, a Layout region, or a padded ScrollableArea. Outside such a container they place the tabs as 'padded' does, and when the container's padding is smaller than a tab's own, the label moves only as far as that padding. The outset values also place the tabs as 'padded' does in a layout="fill" strip, a toolbar or a banner, which aligns its own edge items. 'outset' is for a tab bar that spans its container: when other content shares the row, use 'outsetStart' if the content comes after the tabs and 'outsetEnd' if it comes before them, so the tabs do not reach over it. A theme's paddingInline, paddingInlineStart, paddingInlineEnd or padding shorthand whose left and right match on the base tab target sets how far the edge tabs move, also when it is set only in a dark or light block (a physical side, or a shorthand whose left and right differ, does not); a selected-state, size or TabMenu padding wider than it moves its tab only as far as the base padding, so that label stays the difference inside the line. Inline edges only: block-edge docking stays with the surrounding layout.
 - `isFullBleed`: boolean — Deprecated (DEP-0019): use edge="bleed", which this sets. It still works, and edge wins when both are set. `astryx upgrade` rewrites existing usage.
-- `role`: AriaRole — ARIA role for the strip. 'tablist' asks for the WAI-ARIA tabs pattern: role="tablist" / role="tab" and aria-selected, with each tab pointing at the panel it controls via its panelId; only tabs may live in a tablist strip, and an href on a tab is ignored there. Left unset, the strip is a nav landmark marking the current tab with aria-current. Any other value is passed through to the element unchanged.
+- `role`: AriaRole — ARIA role for the strip. 'tablist' asks for the WAI-ARIA tabs pattern: role="tablist" / role="tab" and aria-selected, with each tab pointing at the panel it controls via its panelId; only tabs may live in a tablist strip, and an href on a tab is ignored there. There, every aria-* attribute goes to the tablist element, except aria-hidden, which stays on the root, and aria-orientation, which TabList drops because the tablist is horizontal. Left unset, the strip is a nav landmark marking the current tab with aria-current. Any other value is passed through to the element unchanged.
 - `overflow`: 'auto' | 'scroll' | 'visible' = 'auto' — What happens when the tabs are wider than the strip. 'auto' lets the component choose, which today always scrolls. 'scroll' scrolls the tabs horizontally, with edge fades and arrow buttons. 'visible' turns overflow handling off and lets the tabs spill out of the strip. The selected tab is always scrolled back into view.
 - `children`: ReactNode (required) — Tab and TabMenu items to render inside the strip. TabMenu is for the navigation pattern: under role="tablist" put only Tab children in the strip, and render menus and other controls outside it.
 - `xstyle`: StyleXStyles — StyleX styles for layout customization (margins, positioning, sizing). Must be a stylex.create() value: not an inline style object like style={{}}.
@@ -6586,6 +6593,7 @@ Parameters:
 - `options.onOpen`: () => unknown (required) — Called to show the list. Return `false` to refuse; the hook then leaves the highlight alone.
 - `options.onClose`: () => void (required) — Called when the hook hides the list; the hook resets the highlight first. When the caller closes the list itself (an outside press, say), it should also call `setHighlightedIndex(-1)`.
 - `options.listboxId`: string (required) — The listbox element's id. Option ids are derived from it through `getItemId`.
+- `options.label`: string — The listbox's accessible name, such as `'Teammates'`. `getListboxProps` puts it on the listbox, so you write no ARIA to name the list.
 - `options.value`: string — The selected value. Opening the list highlights it when it is enabled; otherwise ArrowUp opens on the last enabled option and ArrowDown, a press, Enter or Space on the first. A disabled option is never highlighted on opening, and with no enabled option nothing is.
 - `options.onSelect`: (value: string) => void — Called with the picked value. Picking also closes the list.
 - `options.onClear`: () => void — Clears the value. When provided, Delete or Backspace on the closed control clears it, so clearing is not pointer-only. Ignored while the list is open or with `hasSearch`.
@@ -6602,7 +6610,7 @@ Returns:
 - `onItemSelect`: (item: T) => void — Picks an option from a press on it, then closes the list.
 - `onItemMouseEnter`: (item: T, index: number) => void — Makes the hovered option active without scrolling the list or moving focus.
 - `getFieldProps`: (props?: {onKeyDown?(event: React.KeyboardEvent): void}) => object — Props for a single-line `input` you render: `role="combobox"`, `aria-expanded`, `aria-autocomplete="list"`, `aria-controls` only while the listbox renders (`isOpen` with at least one option), `aria-activedescendant` only while an option is active, and the field\u2019s key handler. Pass your own `onKeyDown` here rather than beside the spread: it runs after the hook\u2019s handler unless that handler claimed the key, and it may be typed for its element.
-- `getListboxProps`: () => object — Props for the listbox you render, anywhere in the document, including the page\u2019s flow: its `id` and `role`, and a press handler that keeps focus in the field. Render it while `isOpen` and there are options, and name it with `aria-label` or `aria-labelledby`.
+- `getListboxProps`: () => object — Props for the listbox you render, anywhere in the document, including the page\u2019s flow: its `id` and `role`, and a press handler that keeps focus in the field. Render it while `isOpen` and there are options; it carries the `label` option as the listbox\u2019s name; without `label` the listbox has no name.
 - `getOptionProps`: (index: number) => object — Props for the option at `index`: its `id`, `role`, `aria-selected` (true on the active option), `aria-disabled` on a disabled one, a pointer move that makes it active without moving focus, and a press that picks it.
 
 ## Streaming
@@ -7583,12 +7591,13 @@ Do:
 Don't:
 - Hardcode light/dark colors in data visualizations: resolve them through the current theme instead.
 - Assume the hook reflects every CSS cascade override. It resolves tokens for the current Theme mode; local media-surface overrides and arbitrary external CSS may not be represented.
+- Expect a theme's localTokens from token(name), tokens or resolveThemeTokens: they leave them out. A local token is a name within its theme family, not a value for app code to read.
 
 Returns:
 - `name`: string — Name of the nearest Theme. Outside a Theme provider it is the registered theme named on the root element, else "default".
 - `mode`: 'light' | 'dark' — Resolved effective color mode. system mode is resolved to light or dark.
-- `token`: (name: string) => string — Resolve a single design token to its current CSS value for the effective mode. Returns an empty string for an unknown token name.
-- `tokens`: Record<string, string> — All tokens resolved for the current mode, including defaults and theme overrides. Stable until the active theme or mode changes; uses the same resolution logic as resolveThemeTokens(theme, {mode}).
+- `token`: (name: string) => string — Resolve a single design token to its current CSS value for the effective mode. Returns an empty string for an unknown token name, and for a name the theme declares only in localTokens.
+- `tokens`: Record<string, string> — All tokens resolved for the current mode, including defaults and theme overrides. A theme's localTokens are left out: they resolve the references that use them, but are not returned. Stable until the active theme or mode changes; uses the same resolution logic as resolveThemeTokens(theme, {mode}).
 
 ### useThemeName
 

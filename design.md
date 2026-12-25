@@ -1,6 +1,6 @@
 # Astryx Design System — Design Overview
 
-> Auto-generated from [facebook/astryx](https://github.com/facebook/astryx) — commit [`cfacb84`](https://github.com/facebook/astryx/commit/cfacb84cc4a78ab0312ce05cc42c2f863af209a8) (2026-12-24). Do not edit by hand; run `python3 scripts/generate.py` to regenerate.
+> Auto-generated from [facebook/astryx](https://github.com/facebook/astryx) — commit [`3742d74`](https://github.com/facebook/astryx/commit/3742d747419009b48e4839ffcc88030fcfd884d6) (2026-12-24). Do not edit by hand; run `python3 scripts/generate.py` to regenerate.
 
 ## What Astryx is
 
@@ -30,15 +30,15 @@ A pnpm monorepo (Node 22+, pnpm 11):
 
 | Package | Version | Description |
 | --- | --- | --- |
-| [`@astryxdesign/build`](https://github.com/facebook/astryx/blob/main/packages/build/README.md) | 0.7.35 | Build plugins for Astryx source builds — babel, PostCSS, and Vite integrations |
+| [`@astryxdesign/build`](https://github.com/facebook/astryx/blob/main/packages/build/README.md) | 0.7.36 | Build plugins for Astryx source builds — babel, PostCSS, and Vite integrations |
 | [`@astryxdesign/charts`](https://github.com/facebook/astryx/blob/main/packages/charts/README.md) | 0.1.9 (canary) | Astryx charts — a config-model data visualization library (d3-based). Published to npm only under the @canary dist-tag for early testing; never released as a stable (latest) version. |
-| [`@astryxdesign/cli`](https://github.com/facebook/astryx/blob/main/packages/cli/README.md) | 0.7.35 | The Astryx CLI: scaffold projects, browse templates, generate themes, and get agent-ready docs from the command line. |
-| [`@astryxdesign/core`](https://github.com/facebook/astryx/blob/main/packages/core/README.md) | 0.7.35 | The Astryx component library: accessible, themeable React components with built-in spacing, dark mode, and StyleX styling. |
+| [`@astryxdesign/cli`](https://github.com/facebook/astryx/blob/main/packages/cli/README.md) | 0.7.36 | The Astryx CLI: scaffold projects, browse templates, generate themes, and get agent-ready docs from the command line. |
+| [`@astryxdesign/core`](https://github.com/facebook/astryx/blob/main/packages/core/README.md) | 0.7.36 | The Astryx component library: accessible, themeable React components with built-in spacing, dark mode, and StyleX styling. |
 | [`@astryxdesign/lab`](https://github.com/facebook/astryx/blob/main/packages/lab/README.md) | 0.1.9 (canary) | Experimental Astryx components — published to npm only under the @canary dist-tag for early testing; never released as a stable (latest) version. |
 | [`@astryxdesign/native`](https://github.com/facebook/astryx/blob/main/packages/native/README.md) | 0.1.0 (canary) | Experimental native platforms for Astryx (iOS, Android, macOS, Windows) — published to npm only under the @canary dist-tag; never released as a stable (latest) version. |
 | [`@astryxdesign/react-native`](https://github.com/facebook/astryx/blob/main/packages/react-native/README.md) | 0.7.26 | Astryx for React Native: components, the native platform layer with opt-in capabilities, and its configuration plugin. |
 | [`@astryxdesign/react-native-expo`](https://github.com/facebook/astryx/blob/main/packages/react-native-expo/README.md) | 0.7.26 | Expo support for @astryxdesign/react-native: the Expo config plugin, which links the listed capabilities, writes their host declarations and the library's app-lifecycle calls into Expo's project at prebuild. No native code of its own. List it in app.json "plugins". |
-| [`@astryxdesign/richtext`](https://github.com/facebook/astryx/blob/main/packages/richtext/README.md) | 0.7.35 | Astryx rich text — a Lexical-based rich text editor and viewer, styled with Astryx design tokens. |
+| [`@astryxdesign/richtext`](https://github.com/facebook/astryx/blob/main/packages/richtext/README.md) | 0.7.36 | Astryx rich text — a Lexical-based rich text editor and viewer, styled with Astryx design tokens. |
 | [`@astryxdesign/template-icons`](https://github.com/facebook/astryx/blob/main/packages/template-icons/README.md) | 0.0.0 | Icon placeholders for Astryx templates: one export per icon meaning, drawn with Heroicons, or Lucide in the lucide look. |
 | [`@astryxdesign/vega`](https://github.com/facebook/astryx/blob/main/packages/vega/README.md) | 0.1.3 (canary) | Astryx Vega wrapper — chart and data visualization components. Published to npm only under the @canary dist-tag for early testing; never released as a stable (latest) version. |
 
@@ -55,7 +55,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 
 ## Component library
 
-`@astryxdesign/core` currently documents **294 components** across **231 component groups** and **24 categories**. Each component directory contains the implementation (`{Name}.tsx`), colocated tests, and a `{Name}.doc.mjs` structured doc (props, anatomy, best practices) consumed by the CLI and docsite.
+`@astryxdesign/core` currently documents **295 components** across **232 component groups** and **24 categories**. Each component directory contains the implementation (`{Name}.tsx`), colocated tests, and a `{Name}.doc.mjs` structured doc (props, anatomy, best practices) consumed by the CLI and docsite.
 
 ### Accessibility (1)
 
@@ -68,7 +68,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 - [**Control**](https://github.com/facebook/astryx/blob/main/packages/core/src/SegmentedControl/SegmentedControl.doc.mjs) — A segmented button group that allows users to make a single selection from a small set of mutually exclusive options. Use SegmentedControl when all options should be visible at once and the selection controls a value or mode, not page navigation. Under a finger, on a touch device (a coarse primary pointer), the selection slides to the new segment, whether a tap, an arrow key or a new value moved it; with Reduce Motion nothing travels: the old selection fades out as the new one fades in. There, pressing the selected segment lifts it, and dragging it carries the selection along with the selected label’s colour following it, and the segment under the finger is chosen when it lets go; a tap selects through the browser’s click; a pressed unselected segment shows the shared pressed overlay, and nothing dims. A drag that drifts off the control still chooses by its position along it. Going back to the selected segment, or Escape, changes nothing. With a mouse or a pen every change, a click included, slides on the theme’s duration and easing, and dragging the selected segment carries it as a finger does.
 - [**IconButton**](https://github.com/facebook/astryx/blob/main/packages/core/src/IconButton/IconButton.doc.mjs) — A button that shows only an icon with no visible text. Use IconButton in toolbars, table rows, and compact UI where space is tight and the icon is universally understood.
 - [**Link**](https://github.com/facebook/astryx/blob/main/packages/core/src/Link/Link.doc.mjs) — Link text must have at least 4.5:1 contrast with the background behind it. For Pointer down, measure against the pressed overlay the link paints behind its text.
-- [**Outer chrome**](https://github.com/facebook/astryx/blob/main/packages/core/src/Toolbar/Toolbar.doc.mjs) — Toolbar is a horizontal bar with left, center, and right areas. Use it for contextual actions within a content area (above a table, inside a card, or in a panel), not as a page-level header. Set the size once on the toolbar and the controls that read the surrounding size, such as Button, IconButton, TextInput, TabList and Selector, match automatically; other controls, such as ToggleButton and ComplexSelector, need their own size prop.
+- [**Outer chrome**](https://github.com/facebook/astryx/blob/main/packages/core/src/Toolbar/Toolbar.doc.mjs) — Toolbar is a horizontal bar with left, center, and right areas. Use it for contextual actions within a content area (above a table, inside a card, or in a panel), not as a page-level header. Set the size once on the toolbar and the controls that read the surrounding size, such as Button, IconButton, ToggleButton, TextInput, TabList and Selector, match automatically; other controls, such as ComplexSelector, need their own size prop.
 - [**ToggleButton**](https://github.com/facebook/astryx/blob/main/packages/core/src/ToggleButton/ToggleButton.doc.mjs) — ToggleButton switches between selected and unselected states to represent a persistent on/off choice. Use it standalone for binary actions like bold, mute, or favorite, or inside a ToggleButtonGroup for single-select or multi-select toolbar controls.
 - [**Trigger area**](https://github.com/facebook/astryx/blob/main/packages/core/src/ContextMenu/ContextMenu.doc.mjs) — A right-click context menu that appears at the cursor position. Use to provide contextual actions for specific elements or regions without cluttering the UI with visible buttons.
 - [**Trigger button**](https://github.com/facebook/astryx/blob/main/packages/core/src/DropdownMenu/DropdownMenu.doc.mjs) — On the anchored popover trigger, Enter, Space or ArrowDown opens the menu with the first enabled row focused, and ArrowUp opens it with the last enabled row focused. A bottom sheet opens on Enter or Space.
@@ -352,7 +352,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 
 - [**useStreamingText**](https://github.com/facebook/astryx/blob/main/packages/core/src/hooks/useStreamingText.doc.mjs) — Smooths bursty streamed text into a steady character-by-character reveal using requestAnimationFrame. Decouples arrival rate from display rate. Advances a fixed number of characters per tick and snaps to grapheme boundaries, so it never splits an emoji; it can stop mid-word or mid-markdown syntax, so use a markdown renderer that tolerates partial syntax. When the person or the theme asks for reduced motion, it returns the full text at once. Animation timing derives from Astryx motion tokens via useTheme when available, with sensible fallbacks outside a theme provider. Snaps to full text when isStreaming becomes false.
 
-### Table & List (33)
+### Table & List (34)
 
 - [**Item**](https://github.com/facebook/astryx/blob/main/packages/core/src/Item/Item.doc.mjs) — A single, flexible item primitive that unifies the "start content + label + description + end content" pattern across Astryx. Use it wherever you need a structured row: dropdown menus, selectors, contact lists, notifications, file browsers, and activity feeds.
 - [**List**](https://github.com/facebook/astryx/blob/main/packages/core/src/List/List.doc.mjs) — A vertical collection of items with consistent spacing, dividers, and optional markers. Supports headers, icons, avatars, badges, and interactive items with click or link behavior. Use it to display ordered or unordered groups of related content.
@@ -362,6 +362,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 - [**Tree list**](https://github.com/facebook/astryx/blob/main/packages/core/src/TreeList/TreeList.doc.mjs) — An expandable tree structure for displaying hierarchical data with branch connector lines. Use it for file explorers, nested category browsers, or any interface that visualizes parent-child relationships. Under a finger, expanding a row glides the rows below it while its children fade in on the same timing, and a collapse plays it back; pass an `animatedLayout` handle for content after the tree to glide too.
 - [**ListItem**](https://github.com/facebook/astryx/blob/main/packages/core/src/List/ListItem.doc.mjs) *(subcomponent/hook)*
 - [**MetadataListItem**](https://github.com/facebook/astryx/blob/main/packages/core/src/MetadataList/MetadataListItem.doc.mjs) *(subcomponent/hook)*
+- [**tableAccessibilityGrid**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/tableAccessibilityGrid.doc.mjs) *(subcomponent/hook)*
 - [**TableBody**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/TableBody.doc.mjs) *(subcomponent/hook)*
 - [**TableCell**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/TableCell.doc.mjs) *(subcomponent/hook)*
 - [**TableFooter**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/TableFooter.doc.mjs) *(subcomponent/hook)*

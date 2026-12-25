@@ -1,10 +1,10 @@
 # Astryx — Full Component Reference
 
-> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 294 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
+> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 295 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `cfacb84` (2026-12-24) of https://github.com/facebook/astryx.
+Generated from commit `3742d74` (2026-12-24) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -137,7 +137,7 @@ Don't:
 
 Props:
 - `value`: string (required) — The currently selected value (controlled).
-- `onChange`: (value: string) => void (required) — Callback fired when a segment is selected.
+- `onChange`: (value: string) => void (required) — Callback fired when a segment is selected. The arrow keys select the segment they land on, except in a Toolbar's row (not in a popover or dialog it opens): there they only move focus, through the segments and on to the next control, and Space or Enter selects.
 - `label`: string (required) — Accessible label for the radio group (used as aria-label, never rendered visually).
 - `size`: 'sm' | 'md' | 'lg' = 'md' — Size variant for the control. Without it, takes the surrounding size (from a SizeProvider, ButtonGroup, Toolbar, or InputGroup), else md.
 - `layout`: 'hug' | 'fill' = 'hug' — Layout mode. hug (default) sizes segments to content, capped at the container width (segment labels truncate when it is too narrow); fill stretches them equally to fill the container.
@@ -230,7 +230,7 @@ Props:
 
 Import: `import {Outer chrome} from '@astryxdesign/core/Toolbar';`
 
-Toolbar is a horizontal bar with left, center, and right areas. Use it for contextual actions within a content area (above a table, inside a card, or in a panel), not as a page-level header. Set the size once on the toolbar and the controls that read the surrounding size, such as Button, IconButton, TextInput, TabList and Selector, match automatically; other controls, such as ToggleButton and ComplexSelector, need their own size prop.
+Toolbar is a horizontal bar with left, center, and right areas. Use it for contextual actions within a content area (above a table, inside a card, or in a panel), not as a page-level header. Set the size once on the toolbar and the controls that read the surrounding size, such as Button, IconButton, ToggleButton, TextInput, TabList and Selector, match automatically; other controls, such as ComplexSelector, need their own size prop.
 
 Do:
 - Put secondary actions like "Back" on the left, and primary actions like "Save" on the right.
@@ -240,7 +240,7 @@ Do:
 
 Don't:
 - Put too many actions in one toolbar; move less common items into a MoreMenu.
-- Set size on individual child buttons; set it once on the toolbar and it cascades to the controls that read the surrounding size. Give other controls, such as ToggleButton, ToggleButtonGroup, ComplexSelector and Pagination, the same size prop as the toolbar (Pagination goes up to md).
+- Set size on individual child buttons; set it once on the toolbar and it cascades to the controls that read the surrounding size. Give other controls, such as ComplexSelector and Pagination, the same size prop as the toolbar (Pagination goes up to md).
 - Use Toolbar for app-wide navigation like main menu links or sign out; use TopNav or LayoutHeader for that.
 
 #### Toolbar
@@ -252,7 +252,7 @@ Props:
 - `startContent`: ReactNode — Content aligned to the start (left in LTR).
 - `centerContent`: ReactNode — Centered content. Switches to the three-lane layout: centered while each side lane fits in half of the width it leaves, and the row wraps when the lanes do not fit.
 - `endContent`: ReactNode — Content aligned to the end (right in LTR).
-- `size`: 'sm' | 'md' | 'lg' = 'md' — Default size for child controls that read SizeContext, such as Button, IconButton, TextInput, TabList and Selector. Others, such as ToggleButton, ToggleButtonGroup, ComplexSelector, Pagination, Switch and CheckboxInput, keep their own default; set their size explicitly. The toolbar's own minimum height and block padding are the same at every size.
+- `size`: 'sm' | 'md' | 'lg' = 'md' — Default size for child controls that read SizeContext, such as Button, IconButton, ToggleButton, TextInput, TabList and Selector. Others, such as ComplexSelector, Pagination, Switch and CheckboxInput, keep their own default; set their size explicitly. The toolbar's own minimum height and block padding are the same at every size.
 - `gap`: 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 8 | 10 = 1 — Gap between items within each slot.
 - `orientation`: 'horizontal' | 'vertical' = 'horizontal' — Layout and keyboard direction. horizontal uses Left/Right arrows. vertical uses Up/Down arrows and stacks the slots in a column; with centerContent the three lanes stay side by side and stretch across the cross axis.
 - `variant`: SectionVariant = 'transparent' — Visual variant passed to Section.
@@ -280,7 +280,7 @@ Props:
 - `isPressed`: boolean — Whether the button is currently pressed. Ignored for a ToggleButtonGroup member with a value.
 - `onPressedChange`: (isPressed: boolean, event: React.MouseEvent<HTMLButtonElement>) => void — Called synchronously when pressed state should change. Receives the next state and the click event; call event.preventDefault() to skip pressedChangeAction. Without an Action, the callback produces no Action-pending feedback. Ignored for a ToggleButtonGroup member with a value.
 - `pressedChangeAction`: (isPressed: boolean) => void | Promise<void> — Action handler for API- or navigation-backed toggles, run in a transition after the synchronous onPressedChange callback unless that callback calls event.preventDefault(). Works without onPressedChange. Shows an optimistic pressed state and a spinner while pending, and remains interruptible by re-clicks. Omit it for callback-only toggles with no Action-pending feedback. Ignored for a ToggleButtonGroup member with a value.
-- `size`: 'sm' | 'md' | 'lg' = 'md' — Button size. Defaults to group size when inside a group, else md. It does not read an outer size provider such as Toolbar or SizeProvider, so set it explicitly there.
+- `size`: 'sm' | 'md' | 'lg' = 'md' — Button size. Without one, it takes its ToggleButtonGroup's size, then the nearest size provider's (such as Toolbar or SizeProvider), then md.
 - `elevation`: 'none' | 'low' | 'med' | 'high' = 'none' — Resting shadow depth for floating (FAB-style) toggle buttons, mirroring Button. `none` is the default flat button; `low`/`med`/`high` map to the shadow token scale. Applies inside a ToggleButtonGroup as well — grouped children retain their own elevation.
 - `isDisabled`: boolean = false — Whether the button is disabled.
 - `isLoading`: boolean = false — Whether the button shows a loading spinner.
@@ -2154,7 +2154,7 @@ Parameters:
 - `options`: UseListFocusOptions — Configuration object for list focus behavior. All fields are optional.
 - `options.itemSelector`: string = '[role="menuitem"]' — Selector for focusable items within the list.
 - `options.boundarySelector`: string — Selector identifying a list boundary, for lists that contain nested lists of the same kind (e.g. a menu with submenu flyouts). When set, item collection and key handling are scoped to this level's own container. Typically '[role="menu"]'.
-- `options.wrap`: boolean = true — Whether arrow navigation wraps around at the ends.
+- `options.wrap`: boolean = true — Whether arrow navigation wraps around at the ends. A list in a role="toolbar"'s row (not one in a popover or dialog the toolbar holds) does not wrap on the toolbar's arrow keys: at its first and last item it leaves the key unconsumed, so the toolbar moves focus to its next control. The element with role="toolbar" is expected to handle its own arrow keys.
 - `options.onEscape`: () => void — Callback when Escape key is pressed (e.g., close menu). Supplying it also consumes the key (preventDefault); without it Escape passes through to the surrounding layer.
 - `options.orientation`: 'horizontal' | 'vertical' | 'both' = 'vertical' — Navigation orientation. 'horizontal' uses ArrowLeft/ArrowRight, 'vertical' uses ArrowUp/ArrowDown, 'both' accepts all four arrows.
 - `options.hasHomeEnd`: boolean = true — Whether Home/End jump to the first/last enabled item.
@@ -2767,6 +2767,7 @@ Props:
 - `isDisabled`: boolean = false — Disables the selector.
 - `isReadOnly`: boolean = false — Makes the selector read-only: the selected value stays visible, focusable, and included in form submission, and retains its combobox identity with aria-readonly. The selection surface, clear action, and disclosure indicator are removed. Unlike isDisabled, the control is not dimmed. isDisabled takes precedence when both are set.
 - `htmlName`: string — The HTML name attribute for form submissions. Renders a hidden input carrying the selected value, like a native select.
+- `renderTrigger`: (props: SelectorRenderTriggerProps) => ReactNode — Render your own control, such as a filter-bar pill, as the only opener, instead of the selector's field and trigger. Spread the given props (ref, id, onClick, onKeyDown, onFocus, and the role, aria-* state and name the built-in trigger has in the same state) onto one element: it opens the list, the list anchors to it, its accessible name is the one the built-in trigger has with the same props (for example `label` with its Required or Optional marker), and focus returns to it when the list closes on a pick, Escape or a press outside it, while it is in the document (Tab and Shift+Tab move focus on). `description`, the status message, the clear action, the spinner and the chevron do not render, and `container*` and `control*` have no effect; `htmlName` still submits the value. Hover and pressed paint are yours: style the open state from `[aria-expanded='true']` on your control. A pressed look keyed to `:active` is not a substitute, because `:active` does not behave the same under a finger.
 - `disabledMessage`: string — Explains why the selector is disabled. With isDisabled, shows the reason as a tooltip on hover and keyboard focus of the trigger, which stays focusable (aria-disabled) like every disabled selector; activation stays blocked. Use this instead of wrapping a disabled Selector in Tooltip.
 - `isLabelHidden`: boolean = false — Visually hides the label while keeping it accessible.
 - `description`: string — Helper text displayed below the label.
@@ -2787,7 +2788,7 @@ Props:
 - `onClick`: (event: MouseEvent) => void — Click handler on the trigger button. Runs before the selector toggles its surface; preventDefault() does not keep it closed.
 - `onFocus`: (event: FocusEvent) => void — Focus handler on the trigger button. Runs before the selector's own focus handling.
 - `onKeyDown`: (event: KeyboardEvent) => void — Key handler on the trigger button. Runs after the built-in keyboard model and is skipped for keys it handles and cancels.
-- `ref`: Ref<HTMLButtonElement> — Ref to the trigger button, which shows the value and carries the accessible name. The trigger is also the combobox, except with hasSearch on a selector that is not read-only, where the search input in the open list is the combobox.
+- `ref`: Ref<HTMLElement> — Ref to the trigger button, which shows the value and carries the accessible name. The trigger is also the combobox, except with hasSearch on a selector that is not read-only, where the search input in the open list is the combobox. With renderTrigger, the ref receives the control you render.
 - `containerXstyle`: StyleXStyles — StyleX styles for the field container (label, control, and status together). No effect inside InputGroup (style the InputGroup instead) or in a `horizontal-labels` FormLayout. Root `xstyle`, `className`, and `style` are not accepted.
 - `containerClassName`: string — Class name for the field container. Same targeting as `containerXstyle`.
 - `containerStyle`: CSSProperties — Inline styles for the field container. Same targeting as `containerXstyle`.
@@ -3253,6 +3254,7 @@ Props:
 - `label`: string (required) — Label text for the input (always rendered for accessibility).
 - `value`: number | null | undefined (required) — Current value of the input.
 - `onChange`: (value: number) => void (required) — Callback fired when a valid text edit commits on blur or Enter, or when a step or clear control changes the value.
+- `changeAction`: (value: number | null) => void | Promise<void> — Async action fired after onChange, with the proposed number, or null when a clearable field clears. Triggers an optimistic update; while it is pending, the input shows a loading spinner only if the shown value differs from value, so not when onChange stores the value.
 - `size`: 'sm' | 'md' | 'lg' = 'md' — Size variant. Without it, takes the surrounding size (from a SizeProvider, ButtonGroup, Toolbar, or InputGroup), else md.
 - `isLabelHidden`: boolean — Visually hide the label (still accessible to screen readers).
 - `description`: string — Description text displayed between the label and input.
@@ -3262,6 +3264,7 @@ Props:
 - `isDisabled`: boolean — Whether the input is disabled.
 - `isReadOnly`: boolean = false — Makes the input read-only: the value is shown at full opacity and still submits with the form, but cannot be edited. Unlike isDisabled, a read-only input is not dimmed and keeps its form value. Stepping is off in every form while read-only: arrow keys, the wheel, and the number steppers. isDisabled takes precedence when both are set.
 - `disabledMessage`: string — Explains why the input is disabled. With isDisabled, shows a tooltip on hover/keyboard focus and keeps the input focusable via aria-disabled (the field becomes read-only). Use this instead of wrapping a disabled NumberInput in Tooltip.
+- `isLoading`: boolean = false — Puts the input in a loading state, showing a spinner and setting aria-busy.
 - `placeholder`: string — Placeholder text.
 - `labelTooltip`: string — Tooltip text to display in an info icon at the end of the label.
 - `startIcon`: ReactNode | IconType — Icon to display at the start of the input; pass a built-in meaning such as 'search' (see `astryx docs icons`), an icon component, or an icon element.
@@ -5603,7 +5606,7 @@ Props:
 - `pageSize`: number = 10 — Number of items per page. Coerced to a positive integer; non-finite values fall back to the default.
 - `pageSizeOptions`: number[] — Available page size options. Shows a page size selector dropdown when provided.
 - `onPageSizeChange`: (pageSize: number) => void — Called when the page size changes. Automatically resets to page 1.
-- `variant`: 'pages' | 'count' | 'compact' | 'dots' | 'input' | 'none' = 'pages' — Visual variant controlling what appears between prev/next buttons. 'pages' shows page number buttons with ellipsis, 'count' shows 'X-Y of Z' text, 'compact' shows 'Page X of Y' (add first/last buttons with hasFirstLast), 'dots' shows dot indicators, 'input' shows an editable page-number box with a leading label ('Page [ n ] / N') flanked by first/last buttons by default (the box needs a known total to clamp against, so it is disabled in cursor/hasMore mode), 'none' shows just prev/next buttons.
+- `variant`: 'pages' | 'count' | 'compact' | 'dots' | 'input' | 'none' = 'pages' — Visual variant controlling what appears between prev/next buttons. 'pages' shows page number buttons with ellipsis, 'count' shows 'X-Y of Z' text, 'compact' shows 'Page X of Y' (add first/last buttons with hasFirstLast), 'dots' shows dot indicators (the arrow keys choose the page they land on; in a Toolbar's row (not in a popover or dialog it opens) they only move focus and Space or Enter chooses), 'input' shows an editable page-number box with a leading label ('Page [ n ] / N') flanked by first/last buttons by default (the box needs a known total to clamp against, so it is disabled in cursor/hasMore mode), 'none' shows just prev/next buttons.
 - `pageLabel`: string — The noun rendered before the editable box in the 'input' variant, e.g. 'Page' or 'Row'. Navigation is always page-based (via onChange); this only relabels the box. Defaults to the localized 'Page'.
 - `hasFirstLast`: boolean = true for 'input'; false for 'compact' — Whether to show first/last («/») double-chevron buttons flanking prev/next. Applies to the 'input' variant (shown unless false) and the 'compact' variant (shown only when true); other variants ignore it. Omitted when the page count is unknown (cursor/hasMore pagination).
 - `step`: number = 1 — Number of pages the previous/next buttons advance per click. Clamped to the valid page range, so a step that would overshoot lands on the first/last page. When greater than 1, the buttons' accessible names reflect the stride. Non-integer or values < 1 fall back to 1.
@@ -6809,7 +6812,7 @@ Props:
 - `textOverflow`: 'wrap' | 'truncate' = 'wrap'; 'truncate' when windowed or with a columns capability — How cell text behaves when it exceeds the column width. 'wrap' lets text wrap and the row grow taller; 'truncate' clips with an ellipsis (default-rendered cells show a tooltip on hover when truncated). Header cells follow the same mode: under 'wrap' a long heading wraps in a data-driven table, and in children mode its column grows to keep it on one line. When you pass `columns`, a data-driven table sizes them from their definitions, not their content, so under 'wrap' a token longer than its column, such as a code identifier or a URL, breaks inside the token where the line ends. To keep such tokens whole, give that column a floor that fits them, or compose the table in children mode, whose columns follow their content. When textOverflow is not set and the table is windowed, or has a columns virtualization capability, cells truncate; a rows capability that falls back to full rendering still wraps.
 - `virtualization`: TableVirtualizationCapability | TableVirtualizationCapability[] — Geometry-only capability from useTableRowsVirtualization or useTableColumnsVirtualization, or a list with at most one of each; any other list renders without windowing. useTableColumnsVirtualization({initialViewportWidth}) mounts only the unpinned columns near the viewport. useTableRowsVirtualization({rowHeight, initialViewportHeight}) takes sizes that are both positive finite CSS pixels; the Table scrolls inside the height its parent gives it, and initialViewportHeight only sizes the first window. Give the Table's parent a height, fixed or relative, or a flex child, so windowing can bound the rows; with no height every row renders. Pass complete flat data and an explicit idKey. Default text truncates; custom renderers, wrapping, structural plugins, incompatible offsets, invalid identity or unrepresentable geometry use full rendering. Logical row positions include the header.
 - `plugins`: Record<string, TablePlugin<T>> — Named plugins: the objects that the useTable* hooks return, or your own TablePlugin<T> (import the type from @astryxdesign/core/Table), an object of optional transform functions. When the table renders, Table calls transformColumns, transformTable, transformHeaderCell for each header cell, transformHeaderRow, transformScrollWrapper, and then transformTableContext in reverse plugin order, so the first plugin wraps outermost. With column virtualization, transformHeaderCell and transformHeaderRow run after transformScrollWrapper and transformTableContext, because the header renders inside the column window. Then, as each body row renders, Table calls transformBodyRow for that row and then transformBodyCell for each of its cells. Their arguments and results: transformColumns(columns) adds, removes, or reorders columns; transformTable(props) changes the <table> props; transformHeaderCell(props, column, columnIndex, columns) changes a <th>, with slots before, content, after, overlay, and below; transformHeaderRow(props) changes the header <tr>; transformBodyCell(props, column, item, columnIndex, columns, context) changes a <td>; transformBodyRow(props, item, index, context) changes a body <tr>, and can add afterRow content below the row; transformScrollWrapper(props, context) changes the scroll region and can add beforeTable or afterTable content; transformTableContext(children) wraps the table in providers. The element transforms (table, header row, header cell, body row, body cell, scroll wrapper) receive {htmlProps, xstyle, ...} and must return the same shape, with the earlier values kept. Header and body cell transforms can also append contextMenuActions for a right-click menu. A plugin that has transformBodyRow or transformBodyCell and keeps one row per data item must set rowModel: 'flat'; without it, row virtualization uses full rendering and Table ignores plugin loading state (renderState). Keep each plugin object stable (create it in useMemo): a new object on each render renders all rows again. Plugins with the first-party names columnSettings, sort, tree, selection, and pagination run in that order; other names run after them, in record order.
-- `accessibility`: TableAccessibilityModule | null — The table's accessibility mode: a module, a plain {mode, plugin} object whose mode is grid or treeGrid. null keeps the native table and ignores a plugin's default module; without the prop, a plugin's default module applies, else the native table. A grid module applies only to a data table with a flat row model, no row windowing, no role of your own and an idKey that gives every row a unique key; otherwise the table stays native. Changing the module's mode or runtime remounts the table.
+- `accessibility`: TableAccessibilityModule | null — The table's accessibility mode. tableAccessibilityGrid makes a flat data table one grid: the body rows share one Tab stop, and the arrow keys move between rows and into a row's controls. A grid needs an aria-label or aria-labelledby and an idKey that gives every row a unique key. null keeps the native table and ignores a plugin's default module; without the prop, a plugin's default module applies, else the native table. The module does nothing, and the table stays native, in children mode, without unique keys, with tree rows, row expansion, grouped rows, row windowing or a role of your own. Changing the module to another mode or runtime remounts the table.
 - `rowIndexStart`: number = 1 — ARIA row index (1-based) for the first rendered body row. The row ordinal is an accessibility concern independent of any visible index column, so setting this (or rowCount) makes the table emit aria-rowindex on body rows and aria-rowcount on the table. For a paginated/windowed view, pass the offset of the first visible row (e.g. (page - 1) * pageSize + 1) so aria-rowindex reflects position in the full dataset. Data-driven mode only.
 - `rowCount`: number — Total number of body rows across all pages/windows, used for aria-rowcount so assistive tech can announce "row X of Y" against the full dataset. When omitted but rowIndexStart is set (windowed view with an unknown total), aria-rowcount is set to -1 per the ARIA unknown-count convention. Data-driven mode only.
 - `emptyState`: ReactNode | false = <EmptyState title="No data" isCompact /> — Content that shows when data is an empty array, for example an EmptyState that says no rows match the filters. It renders in one row across all columns. Omit it for a compact "No data" EmptyState. Pass false for an empty body. Table does not know why data is empty: choose the content from your own state, for example "No results" when filters are active and "No users yet" when they are not.
@@ -6879,6 +6882,10 @@ Props:
 - `style`: CSSProperties — Inline styles for the item element (the label `dt` side by side, or the stacked wrapper). Prefer xstyle for styling; inline styles bypass StyleX optimization.
 - `ref`: React.Ref<HTMLDivElement> — Ref forwarded to the item element: the label `dt` side by side, or the stacked wrapper.
 - `data-testid`: string — Test selector. Side by side, the label gets `<id>-label` and the value gets `<id>-value`; stacked, the wrapper gets `<id>`.
+
+### tableAccessibilityGrid (subcomponent/hook)
+
+Import: `import {tableAccessibilityGrid} from '@astryxdesign/core/Table';`
 
 ### TableBody (subcomponent/hook)
 

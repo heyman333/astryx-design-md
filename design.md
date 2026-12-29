@@ -1,6 +1,6 @@
 # Astryx Design System — Design Overview
 
-> Auto-generated from [facebook/astryx](https://github.com/facebook/astryx) — commit [`47c6325`](https://github.com/facebook/astryx/commit/47c6325b35cdaca95710af2c27703c727d16c237) (2026-12-27). Do not edit by hand; run `python3 scripts/generate.py` to regenerate.
+> Auto-generated from [facebook/astryx](https://github.com/facebook/astryx) — commit [`87a5847`](https://github.com/facebook/astryx/commit/87a584727a31fb89f60b886c1b47734ddbc4fafd) (2026-12-28). Do not edit by hand; run `python3 scripts/generate.py` to regenerate.
 
 ## What Astryx is
 
@@ -55,7 +55,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 
 ## Component library
 
-`@astryxdesign/core` currently documents **295 components** across **232 component groups** and **24 categories**. Each component directory contains the implementation (`{Name}.tsx`), colocated tests, and a `{Name}.doc.mjs` structured doc (props, anatomy, best practices) consumed by the CLI and docsite.
+`@astryxdesign/core` currently documents **296 components** across **233 component groups** and **24 categories**. Each component directory contains the implementation (`{Name}.tsx`), colocated tests, and a `{Name}.doc.mjs` structured doc (props, anatomy, best practices) consumed by the CLI and docsite.
 
 ### Accessibility (1)
 
@@ -352,7 +352,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 
 - [**useStreamingText**](https://github.com/facebook/astryx/blob/main/packages/core/src/hooks/useStreamingText.doc.mjs) — Smooths bursty streamed text into a steady character-by-character reveal using requestAnimationFrame. Decouples arrival rate from display rate. Advances a fixed number of characters per tick and snaps to grapheme boundaries, so it never splits an emoji; it can stop mid-word or mid-markdown syntax, so use a markdown renderer that tolerates partial syntax. When the person or the theme asks for reduced motion, it returns the full text at once. Animation timing derives from Astryx motion tokens via useTheme when available, with sensible fallbacks outside a theme provider. Snaps to full text when isStreaming becomes false.
 
-### Table & List (34)
+### Table & List (35)
 
 - [**Item**](https://github.com/facebook/astryx/blob/main/packages/core/src/Item/Item.doc.mjs) — A single, flexible item primitive that unifies the "start content + label + description + end content" pattern across Astryx. Use it wherever you need a structured row: dropdown menus, selectors, contact lists, notifications, file browsers, and activity feeds.
 - [**List**](https://github.com/facebook/astryx/blob/main/packages/core/src/List/List.doc.mjs) — A vertical collection of items with consistent spacing, dividers, and optional markers. Supports headers, icons, avatars, badges, and interactive items with click or link behavior. Use it to display ordered or unordered groups of related content.
@@ -376,6 +376,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 - [**useTableFiltering**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableFiltering.doc.mjs) *(subcomponent/hook)*
 - [**useTableFilterState**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableFilterState.doc.mjs) *(subcomponent/hook)*
 - [**useTableGroupedRows**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableGroupedRows.doc.mjs) *(subcomponent/hook)*
+- [**useTableHeaderGroups**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableHeaderGroups.doc.mjs) *(subcomponent/hook)* — Turns on group header rows: one row for each level of the columns' headerGroups, above the column header row. Adjacent columns that list the same group keys share one group header cell, which heads every column it spans; a column without a group gets an empty cell above it. Groups follow hidden, moved, pinned and windowed columns, and sorting, selection and resize stay in the column header row. Without this plugin, Table ignores headerGroups.
 - [**useTableInfiniteScroll**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableInfiniteScroll.doc.mjs) *(subcomponent/hook)* — Call useTableInfiniteScroll<T>({hasMore, isLoading, onLoadMore}) and pass the result to <Table plugins={{infiniteScroll: plugin}} />. T is the row type; TypeScript cannot infer it from the config, so it defaults to Record<string, unknown>, which a Table with typed rows rejects: pass it, as in `useTableInfiniteScroll<Walk>(…)` for `<Table<Walk>>`. Keep accumulated rows in your own state. onLoadMore must return a Promise<void> that settles when the batch work completes. A fulfilled request finishes after settlement and a subsequent committed isLoading=false; a true loading phase is not required. Visible short batches can automatically request again in a later task, so update hasMore when the source is exhausted. A resolved request that appends no rows must not incorrectly claim endless more data. Throws, rejections and invalid non-Promise results pause automatic loading; the manual Button can retry once controlled loading is false. The hook does not render product errors or cancel transport. For a new dataset, key and remount the component owning both the hook and its Table, not only the Table child; prevent stale responses from committing caller data yourself. Children mode and unsupported row models do not load and emit a deduplicated development warning. Body modifiers must declare compatible rowModel: flat. Observation uses the Table scroll area while the Table windows its rows, and the browser viewport otherwise, with zero look-ahead and no ancestor discovery. Without IntersectionObserver, the same manual command works.
 - [**useTablePagination**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTablePagination.doc.mjs) *(subcomponent/hook)* — Call useTablePagination with a config object containing page state and callback. T is the row type; TypeScript cannot infer it from the config, so it defaults to Record<string, unknown>, which a Table with typed rows rejects: pass it, as in `useTablePagination<Walk>(…)` for `<Table<Walk>>`. Pass the returned plugin to Table via the plugins prop.
 - [**useTableRowExpansion**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableRowExpansion.doc.mjs) *(subcomponent/hook)*

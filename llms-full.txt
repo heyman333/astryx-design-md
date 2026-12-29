@@ -1,10 +1,10 @@
 # Astryx — Full Component Reference
 
-> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 295 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
+> Astryx is Meta's open source design system for React 19+, built on StyleX and designed for both people and AI agents. It ships 296 documented components, seven themes, page templates, and a CLI as one cohesive system. Consumers import pre-built CSS and typed React components — no build plugin required.
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `47c6325` (2026-12-27) of https://github.com/facebook/astryx.
+Generated from commit `87a5847` (2026-12-28) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -6808,7 +6808,7 @@ Don't:
 
 Props:
 - `data`: T[] — Array of data items to render as rows. T must extend Record<string, unknown> (use `interface MyRow extends Record<string, unknown>` for custom types).
-- `columns`: TableColumn<T>[] — Column definitions: each column has {key, header, width?, align?, renderCell?}, and Table has no onRowClick prop; the supported way to open a dialog, side panel or detail page from a row is a Link or Button in the row's main cell (renderCell) that opens it, and to show a row's details inline on a click anywhere on it, use useTableRowExpansion with hasRowClickExpansion; on a phone, column floors wider than the screen scroll sideways, so for a phone-first page also render one List with `hasDividers` (not a Card per item) and switch with a StyleX `display` rule under `@media` (Best practices). The `header` field sets the column heading text. If omitted, columns are auto-generated from data object keys. The `width` field is typed as `ColumnWidth` (not a number); use `proportional(n)` or `pixel(n)` helpers imported from `@astryxdesign/core/Table`. Omitting `width` keeps an equal flexible share with a compact 60px readability floor. To give one column a different floor, set `width: proportional(1, {minWidth: 80})`; its `minWidth` replaces the 60px floor for that column. Example: `width: pixel(120)` for 120px fixed, `width: proportional(1)` for a flexible column with a 120px default minimum.
+- `columns`: TableColumn<T>[] — Column definitions: each column has {key, header, width?, align?, renderCell?}, and Table has no onRowClick prop; the supported way to open a dialog, side panel or detail page from a row is a Link or Button in the row's main cell (renderCell) that opens it, and to show a row's details inline on a click anywhere on it, use useTableRowExpansion with hasRowClickExpansion; on a phone, column floors wider than the screen scroll sideways, so for a phone-first page also render one List with `hasDividers` (not a Card per item) and switch with a StyleX `display` rule under `@media` (Best practices). The `header` field sets the column heading text. If omitted, columns are auto-generated from data object keys. The `width` field is typed as `ColumnWidth` (not a number); use `proportional(n)` or `pixel(n)` helpers imported from `@astryxdesign/core/Table`. Omitting `width` keeps an equal flexible share with a compact 60px readability floor. To give one column a different floor, set `width: proportional(1, {minWidth: 80})`; its `minWidth` replaces the 60px floor for that column. Example: `width: pixel(120)` for 120px fixed, `width: proportional(1)` for a flexible column with a 120px default minimum. To put a header such as Q1 above several columns, give each of them `headerGroups: [{key: 'q1', header: 'Q1'}]` (outermost group first) and add the useTableHeaderGroups plugin; adjacent columns with the same keys share one group header cell.
 - `idKey`: (keyof T & string) | ((item: T) => string | number) — Canonical row identity: a property name projects valid strings and finite numbers to strings; a function retains string/number type. Optional legacy tables fall back to index. Virtualization requires explicit unique valid keys.
 - `density`: 'compact' | 'balanced' | 'spacious' = 'balanced' — Row density controlling cell padding. The font size is the same at every density.
 - `dividers`: 'rows' | 'columns' | 'grid' | 'none' = 'rows' — Divider style rendered between cells.
@@ -7032,6 +7032,21 @@ Props:
 - `renderGroupHeader`: (groupKey: string, count: number, collapsed: boolean) => ReactNode — Custom renderer for a group header's content (right of the chevron). Defaults to `<groupKey> (<count>)`.
 - `getRowKey`: (item: T) => string — Stable key for a real row. Falls back to a positional key when omitted.
 - `groupOrder`: string[] — Explicit group ordering; groups not listed keep first-seen order after these.
+
+### useTableHeaderGroups (subcomponent/hook)
+
+Import: `import {useTableHeaderGroups} from '@astryxdesign/core/Table';`
+
+Turns on group header rows: one row for each level of the columns' headerGroups, above the column header row. Adjacent columns that list the same group keys share one group header cell, which heads every column it spans; a column without a group gets an empty cell above it. Groups follow hidden, moved, pinned and windowed columns, and sorting, selection and resize stay in the column header row. Without this plugin, Table ignores headerGroups.
+
+Do:
+- Give each grouped column the same group object, or the same key, for every column the group spans, outermost group first.
+
+Don't:
+- Put a sort control or other control in a group header; group cells only name their columns, and controls stay on the column headers.
+
+Returns:
+- `plugin`: TablePlugin<T> — A Table plugin to pass in Table's plugins. It turns on the group header rows; it has no options.
 
 ### useTableInfiniteScroll (subcomponent/hook)
 

@@ -1,6 +1,6 @@
 # Astryx Design System — Design Overview
 
-> Auto-generated from [facebook/astryx](https://github.com/facebook/astryx) — commit [`87a5847`](https://github.com/facebook/astryx/commit/87a584727a31fb89f60b886c1b47734ddbc4fafd) (2026-12-28). Do not edit by hand; run `python3 scripts/generate.py` to regenerate.
+> Auto-generated from [facebook/astryx](https://github.com/facebook/astryx) — commit [`286c42c`](https://github.com/facebook/astryx/commit/286c42ca5c1f9e9488643366cda58a0883a7338c) (2026-12-29). Do not edit by hand; run `python3 scripts/generate.py` to regenerate.
 
 ## What Astryx is
 
@@ -55,7 +55,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 
 ## Component library
 
-`@astryxdesign/core` currently documents **296 components** across **233 component groups** and **24 categories**. Each component directory contains the implementation (`{Name}.tsx`), colocated tests, and a `{Name}.doc.mjs` structured doc (props, anatomy, best practices) consumed by the CLI and docsite.
+`@astryxdesign/core` currently documents **297 components** across **234 component groups** and **24 categories**. Each component directory contains the implementation (`{Name}.tsx`), colocated tests, and a `{Name}.doc.mjs` structured doc (props, anatomy, best practices) consumed by the CLI and docsite.
 
 ### Accessibility (1)
 
@@ -352,7 +352,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 
 - [**useStreamingText**](https://github.com/facebook/astryx/blob/main/packages/core/src/hooks/useStreamingText.doc.mjs) — Smooths bursty streamed text into a steady character-by-character reveal using requestAnimationFrame. Decouples arrival rate from display rate. Advances a fixed number of characters per tick and snaps to grapheme boundaries, so it never splits an emoji; it can stop mid-word or mid-markdown syntax, so use a markdown renderer that tolerates partial syntax. When the person or the theme asks for reduced motion, it returns the full text at once. Animation timing derives from Astryx motion tokens via useTheme when available, with sensible fallbacks outside a theme provider. Snaps to full text when isStreaming becomes false.
 
-### Table & List (35)
+### Table & List (36)
 
 - [**Item**](https://github.com/facebook/astryx/blob/main/packages/core/src/Item/Item.doc.mjs) — A single, flexible item primitive that unifies the "start content + label + description + end content" pattern across Astryx. Use it wherever you need a structured row: dropdown menus, selectors, contact lists, notifications, file browsers, and activity feeds.
 - [**List**](https://github.com/facebook/astryx/blob/main/packages/core/src/List/List.doc.mjs) — A vertical collection of items with consistent spacing, dividers, and optional markers. Supports headers, icons, avatars, badges, and interactive items with click or link behavior. Use it to display ordered or unordered groups of related content.
@@ -386,6 +386,7 @@ Notable StyleX conventions used across the codebase (see `CLAUDE.md` in the repo
 - [**useTableSelection**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableSelection.doc.mjs) *(subcomponent/hook)*
 - [**useTableSelectionState**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableSelectionState.doc.mjs) *(subcomponent/hook)*
 - [**useTableSortable**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableSortable.doc.mjs) *(subcomponent/hook)* — useTableSortable adds the header sort controls but does not reorder the rows: pass rows that are already sorted as data, sorted by you from the sort state or by useTableSortableState. T is the row type; TypeScript cannot infer it from the config, so it defaults to Record<string, unknown>, which a Table with typed rows rejects: pass it, as in `useTableSortable<Walk>(…)` for `<Table<Walk>>`. When the sort keys have a narrower type than string (a union, or keys that useTableSortableState infers from defaultSort), pass both: `useTableSortable<Walk, WalkSortKey>(…)`. Call it with a config object containing the sort state and callback, and pass the returned plugin to Table via the plugins prop.
+- [**useTableSticky**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableSticky.doc.mjs) *(subcomponent/hook)*
 - [**useTableStickyColumns**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableStickyColumns.doc.mjs) *(subcomponent/hook)*
 - [**useTableTreeData**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableTreeData.doc.mjs) *(subcomponent/hook)*
 - [**useTableTreeState**](https://github.com/facebook/astryx/blob/main/packages/core/src/Table/useTableTreeState.doc.mjs) *(subcomponent/hook)*

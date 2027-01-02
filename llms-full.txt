@@ -4,7 +4,7 @@
 >
 > This llms-full.txt adds the complete per-component reference — import path, usage guidance, and every prop with its type, default, and description — so agents can write correct Astryx code without repository access or CLI calls. For the short index, see llms.txt.
 
-Generated from commit `cd08e2b` (2026-12-31) of https://github.com/facebook/astryx.
+Generated from commit `5a6123c` (2027-01-01) of https://github.com/facebook/astryx.
 
 Key facts:
 
@@ -6982,7 +6982,7 @@ Import: `import {useTableColumnResize} from '@astryxdesign/core/Table';`
 
 Props:
 - `columnWidths`: Record<string, number> — Controlled pixel-width overrides keyed by column key. When a key is present it overrides the column's declared width.
-- `onColumnResizeEnd`: (updates: Record<string, number>) => void — Called on pointerup after a drag, and on each ArrowLeft, ArrowRight, Home or End keypress (Arrow steps 10px, Shift+Arrow 50px; End only when maxWidth is finite). A cancelled drag (pointercancel) restores the widths and calls nothing. Receives the pixel widths of every resizable header column Table has rendered except the last of them, which flexes, whether or not they changed (with a columns virtualization capability, only the mounted columns); merge it into your columnWidths state. Here a resizable column is any header column your `columns` config does not mark `resizable: false`, including a column a plugin adds (selection, row index, row status, row expansion). When that leaves no column, it is not called.
+- `onColumnResizeEnd`: (updates: Record<string, number>) => void — Called on pointerup after a drag, and on each ArrowLeft, ArrowRight, Home or End keypress without Alt, Control or Meta (Arrow steps 10px, Shift+Arrow 50px; End only when maxWidth is finite). A cancelled drag (pointercancel) restores the widths and calls nothing. Receives the pixel widths of every resizable header column Table has rendered except the last of them, which flexes, whether or not they changed (with a columns virtualization capability, only the mounted columns); merge it into your columnWidths state. Here a resizable column is any header column your `columns` config does not mark `resizable: false`, including a column a plugin adds (selection, row index, row status, row expansion). When that leaves no column, it is not called.
 - `minWidth`: number — Global minimum column width in pixels during resize. Overrides per-column defaults when set.
 - `maxWidth`: number = Infinity — Global maximum column width in pixels during resize.
 - `columns`: TableColumn<T>[] — Column definitions, needed to derive per-column min widths and detect proportional vs pixel columns for neighbor/last-column resize behavior.
